@@ -5,6 +5,7 @@
 - Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
 - Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmimx])
 - Reduce allocations in `RSpec/VariableDefinition` and `RSpec/VariableName` by matching variable definitions without a capture. ([@corsonknowles])
+- Fix `RSpec/ScatteredLet` to not treat a Sorbet `sig` block above a `let` as a separator, and keep `sig` blocks attached to the nodes they precede when autocorrecting `RSpec/ScatteredLet`, `RSpec/LeadingSubject`, `RSpec/LetBeforeExamples` and `RSpec/HooksBeforeExamples`. ([@corsonknowles])
 
 ## 3.11.0 (2026-11-27)
 
