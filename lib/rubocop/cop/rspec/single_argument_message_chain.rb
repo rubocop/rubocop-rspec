@@ -53,13 +53,19 @@ module RuboCop
         end
 
         def valid_usage?(node)
-          return true unless node.literal? || node.array_type?
-
           case node.type
-          when :hash then !single_key_hash?(node)
-          when :array then !single_element_array?(node)
-          else node.to_s.include?('.')
+          when :hash
+            !single_key_hash?(node) || chain?(node.pairs.first.key)
+          when :array
+            !single_element_array?(node) || chain?(node.children.first)
+          else
+            chain?(node)
           end
+        end
+
+        # A message that is not a literal may be a chain, too.
+        def chain?(message)
+          !message.literal? || message.to_s.include?('.')
         end
 
         def single_element_array?(node)
@@ -68,9 +74,11 @@ module RuboCop
 
         def autocorrect_hash_arg(corrector, arg)
           pair = arg.pairs.first
-          corrector.replace(arg, key_to_arg(pair.key))
-          corrector.insert_after(arg.parent.loc.end,
-                                 ".and_return(#{pair.value.source})")
+          node = arg.parent
+          corrector.replace(
+            node.loc.selector.end.join(node.source_range.end),
+            "(#{key_to_arg(pair.key)}).and_return(#{pair.value.source})"
+          )
         end
 
         def autocorrect_array_arg(corrector, arg)
@@ -80,7 +88,7 @@ module RuboCop
         end
 
         def key_to_arg(node)
-          node.sym_type? ? ":#{node.value}" : node.source
+          node.sym_type? ? node.value.inspect : node.source
         end
 
         def replacement(method)
