@@ -12,8 +12,7 @@ module RuboCop
 
         # @!method variable_definition?(node)
         def_node_matcher :variable_definition?, <<~PATTERN
-          (send nil? {#Subjects.all #Helpers.all}
-            $({any_sym str dstr} ...) ...)
+          (send nil? {#Subjects.all #Helpers.all} {any_sym str dstr} ...)
         PATTERN
       end
     end

@@ -115,11 +115,15 @@ module RuboCop
           @example_group_memoized_helpers[node] ||=
             variable_nodes(node).map do |variable_node|
               if variable_node.block_type?
-                variable_definition?(variable_node.send_node)
+                variable_name(variable_node.send_node)
               else # block-pass (`let(:foo, &bar)`)
-                variable_definition?(variable_node)
+                variable_name(variable_node)
               end
             end
+        end
+
+        def variable_name(node)
+          node.first_argument if variable_definition?(node)
         end
 
         def variable_nodes(node)
