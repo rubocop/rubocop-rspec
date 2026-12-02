@@ -32,16 +32,17 @@ module RuboCop
         MSG = 'Use %<style>s for variable names.'
 
         def on_send(node)
-          variable_definition?(node) do |variable|
-            next unless inside_example_group?(node)
-            next unless style_offense?(variable)
+          return unless variable_definition?(node)
+          return unless inside_example_group?(node)
 
-            add_offense(
-              variable,
-              message: format(MSG, style: style)
-            ) do |corrector|
-              corrector.replace(variable, correct_variable(variable))
-            end
+          variable = node.first_argument
+          return unless style_offense?(variable)
+
+          add_offense(
+            variable,
+            message: format(MSG, style: style)
+          ) do |corrector|
+            corrector.replace(variable, correct_variable(variable))
           end
         end
 
