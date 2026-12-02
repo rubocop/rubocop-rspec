@@ -48,7 +48,7 @@ module RuboCop
 
         def autocorrect(corrector, node, method, arg)
           corrector.replace(node.loc.selector, replacement(method))
-          autocorrect_hash_arg(corrector, arg) if single_key_hash?(arg)
+          autocorrect_hash_arg(corrector, node, arg) if single_key_hash?(arg)
           autocorrect_array_arg(corrector, arg) if arg.array_type?
         end
 
@@ -72,9 +72,8 @@ module RuboCop
           node.child_nodes.one?
         end
 
-        def autocorrect_hash_arg(corrector, arg)
+        def autocorrect_hash_arg(corrector, node, arg)
           pair = arg.pairs.first
-          node = arg.parent
           corrector.replace(
             node.loc.selector.end.join(node.source_range.end),
             "(#{key_to_arg(pair.key)}).and_return(#{pair.value.source})"
