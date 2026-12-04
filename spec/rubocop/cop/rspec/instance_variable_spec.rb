@@ -98,6 +98,79 @@ RSpec.describe RuboCop::Cop::RSpec::InstanceVariable do
     RUBY
   end
 
+  it 'ignores an instance variable inside a class defined in a spec' do
+    expect_no_offenses(<<~RUBY)
+      describe MyClass do
+        class Bar
+          def initialize(name)
+            @name = name
+          end
+
+          def execute
+            @name
+          end
+        end
+      end
+    RUBY
+  end
+
+  it 'ignores an instance variable inside a module or singleton class ' \
+     'defined in a spec' do
+    expect_no_offenses(<<~RUBY)
+      describe MyClass do
+        module Helpers
+          def helper
+            @helper.build
+          end
+        end
+
+        class << self
+          def configured
+            @configured
+          end
+        end
+      end
+    RUBY
+  end
+
+  it 'flags an instance variable in the superclass of a class in a spec' do
+    expect_offense(<<~RUBY)
+      describe MyClass do
+        class Bar < @base
+                    ^^^^^ Avoid instance variables - use let, a method call, or a local variable (if possible).
+          def name
+            @name
+          end
+        end
+
+        class Baz < @base; end
+                    ^^^^^ Avoid instance variables - use let, a method call, or a local variable (if possible).
+      end
+    RUBY
+  end
+
+  it 'flags an instance variable in a spec defined inside a module' do
+    expect_offense(<<~RUBY)
+      module MyNamespace
+        describe MyClass do
+          it { expect(@foo).to be_empty }
+                      ^^^^ Avoid instance variables - use let, a method call, or a local variable (if possible).
+        end
+      end
+    RUBY
+  end
+
+  it 'flags an instance variable in an example inside a class body' do
+    expect_offense(<<~RUBY)
+      class MyClassSpec
+        describe MyClass do
+          it { expect(@foo).to be_empty }
+                      ^^^^ Avoid instance variables - use let, a method call, or a local variable (if possible).
+        end
+      end
+    RUBY
+  end
+
   # Regression test for nevir/rubocop-rspec#115
   it 'ignores instance variables outside of specs' do
     expect_no_offenses(<<~RUBY, 'lib/source_code.rb')

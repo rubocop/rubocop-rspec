@@ -77,7 +77,7 @@ module RuboCop
 
         def on_top_level_group(node)
           ivar_usage(node) do |ivar, name|
-            next if valid_usage?(ivar)
+            next if valid_usage?(ivar) || in_class_body?(ivar, node)
             next if assignment_only? && !ivar_assigned?(node, name)
 
             add_offense(ivar)
@@ -91,6 +91,18 @@ module RuboCop
             dynamic_class?(block) || reopened_class?(block) ||
               custom_matcher?(block)
           end
+        end
+
+        def in_class_body?(ivar, group)
+          ivar.each_ancestor(:class, :module, :sclass).any? do |scope|
+            within?(scope, group) && within?(ivar, scope.body)
+          end
+        end
+
+        def within?(node, outer)
+          return false unless outer
+
+          outer.source_range.contains?(node.source_range)
         end
 
         def assignment_only?
