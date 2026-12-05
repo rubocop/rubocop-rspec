@@ -5974,6 +5974,11 @@ However, `around` hooks are allowed to be defined multiple times,
 as unifying them would typically make the code harder to read.
 Hooks defined in class methods are also ignored.
 
+Autocorrection does not merge a hook into an earlier one when `let!`,
+`subject!`, `include_context` or `include_examples` is used between
+them, because these can define hooks as well and the merge would
+change the order in which the setup runs.
+
 [#examples-rspecscatteredsetup]
 === Examples
 

@@ -10,6 +10,11 @@ module RuboCop
       # as unifying them would typically make the code harder to read.
       # Hooks defined in class methods are also ignored.
       #
+      # Autocorrection does not merge a hook into an earlier one when `let!`,
+      # `subject!`, `include_context` or `include_examples` is used between
+      # them, because these can define hooks as well and the merge would
+      # change the order in which the setup runs.
+      #
       # @example
       #   # bad
       #   describe Foo do
@@ -48,6 +53,14 @@ module RuboCop
         MSG = 'Do not define multiple `%<hook_name>s` hooks in the same ' \
               'example group (also defined on %<lines>s).'
 
+        # @!method direct_include?(node)
+        def_node_matcher :direct_include?, <<~PATTERN
+          {
+            (block (send nil? {#Includes.context :include_examples} ...) ...)
+            (send nil? {#Includes.context :include_examples} ...)
+          }
+        PATTERN
+
         def on_block(node) # rubocop:disable InternalAffairs/NumblockHandler, InternalAffairs/ItblockHandler
           return unless example_group?(node)
 
@@ -85,6 +98,7 @@ module RuboCop
 
         def autocorrect(corrector, first_occurrence, occurrence)
           return if first_occurrence == occurrence || !first_occurrence.body
+          return if setup_between?(first_occurrence, occurrence)
 
           # Take heredocs into account
           body = occurrence.body&.source_range&.with(
@@ -95,6 +109,16 @@ module RuboCop
                                  "\n#{body&.source}")
           corrector.remove(range_by_whole_lines(occurrence.source_range,
                                                 include_final_newline: true))
+        end
+
+        def setup_between?(first_occurrence, occurrence)
+          first_occurrence.right_siblings
+            .take_while { |sibling| !sibling.equal?(occurrence) }
+            .any? { |sibling| let_bang?(sibling) || direct_include?(sibling) }
+        end
+
+        def let_bang?(node)
+          (let?(node) || subject?(node)) && node.bang_method?
         end
       end
     end

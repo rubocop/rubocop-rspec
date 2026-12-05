@@ -7,6 +7,7 @@
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
 - Fix false positives for `RSpec/Output` on calls to `p` without a receiver or arguments. ([@Starlexxx])
 - Fix an incorrect autocorrect for `RSpec/ExcessiveDocstringSpacing` when the docstring has escape sequences, is a percent string literal, or is split into `\`-separated parts. Such docstrings are still flagged but no longer autocorrected. ([@Starlexxx])
+- Fix an incorrect autocorrect for `RSpec/ScatteredSetup` that moved a hook above a `let!`, `subject!`, `include_context` or `include_examples`, changing the order the setup ran in. ([@APX403])
 - Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
 - Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmimx])
 - Fix false positives for `RSpec/InstanceVariable` when an instance variable is used inside a `Module.new` block. ([@corsonknowles])
