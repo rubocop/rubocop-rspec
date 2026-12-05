@@ -203,6 +203,56 @@ RSpec.describe RuboCop::Cop::RSpec::ScatteredSetup do
     RUBY
   end
 
+  it 'flags but does not autocorrect hooks with a `let!` between them' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before { foo }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 4).
+        let!(:bar) { create(:bar) }
+        before { baz }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+      end
+    RUBY
+
+    expect_no_corrections
+  end
+
+  it 'flags but does not autocorrect hooks with a `subject!` between them' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before { foo }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 4).
+        subject!(:bar) { create(:bar) }
+        before { baz }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+      end
+    RUBY
+
+    expect_no_corrections
+  end
+
+  it 'flags and autocorrects hooks with only a `let` between them' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before { foo }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 4).
+        let(:bar) { create(:bar) }
+        before { baz }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+        let!(:qux) { create(:qux) }
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      describe Foo do
+        before { foo
+      baz  }
+        let(:bar) { create(:bar) }
+        let!(:qux) { create(:qux) }
+      end
+    RUBY
+  end
+
   it 'ignores blocks defined inside class methods' do
     expect_no_offenses(<<~RUBY)
       describe Foo do
