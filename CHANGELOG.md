@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- Fix an infinite loop error for `RSpec/ExampleWording` when the apostrophe of `shouldn't` or `won't` is escaped. ([@APX403])
 - Fix an incorrect autocorrect for `RSpec/MetadataStyle`, `RSpec/EmptyMetadata`, and `RSpec/DuplicatedMetadata` when the metadata follows a comma with trailing whitespace on the previous line. ([@Starlexxx])
 - Detect repeated shared examples with identical customization blocks in `RSpec/RepeatedIncludeExample`. ([@akzarma])
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
