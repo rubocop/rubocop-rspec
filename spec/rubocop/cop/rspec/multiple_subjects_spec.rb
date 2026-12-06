@@ -80,4 +80,57 @@ RSpec.describe RuboCop::Cop::RSpec::MultipleSubjects do
       end
     RUBY
   end
+
+  it 'registers an offense for subjects named by a local variable' do
+    expect_offense(<<~RUBY)
+      describe 'hello there' do
+        name = :foo
+        subject(name) { 1 }
+        ^^^^^^^^^^^^^^^^^^^ Do not set more than one subject per example group
+        subject(:other) { 2 }
+      end
+    RUBY
+  end
+
+  it 'registers an offense for subjects named by a method call' do
+    expect_offense(<<~RUBY)
+      describe 'hello there' do
+        subject(subject_name) { 1 }
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^ Do not set more than one subject per example group
+        subject(:other) { 2 }
+      end
+    RUBY
+  end
+
+  it 'registers an offense for subjects named by a constant' do
+    expect_offense(<<~RUBY)
+      describe 'hello there' do
+        subject(SUBJECT_NAME) { 1 }
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^ Do not set more than one subject per example group
+        subject(:other) { 2 }
+      end
+    RUBY
+  end
+
+  it 'ignores subject calls in a DSL block called on a constant' do
+    expect_no_offenses(<<~RUBY)
+      describe 'hello there' do
+        AbilityDefinition.define do
+          subject(:foo) { can :read }
+          subject(:bar) { can :write }
+        end
+      end
+    RUBY
+  end
+
+  it 'ignores subject calls in a DSL block called on described_class' do
+    expect_no_offenses(<<~RUBY)
+      describe AbilityDefinition do
+        described_class.define do
+          subject(:foo) { can :read }
+          subject(:bar) { can :write }
+        end
+      end
+    RUBY
+  end
 end

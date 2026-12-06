@@ -17,6 +17,15 @@ module RuboCop
         } ...)
       PATTERN
 
+      # @!method unrelated_dsl?(node)
+      #
+      #   Detect a block that takes no arguments, called
+      #   on a constant or on `described_class`
+      #
+      def_node_matcher :unrelated_dsl?, <<~PATTERN
+        (block (send {const (send nil? :described_class)} ...) (args) ...)
+      PATTERN
+
       def lets
         find_all_in_scope(node, :let?)
       end
@@ -41,7 +50,8 @@ module RuboCop
 
       # Recursively search for predicate within the current scope
       #
-      # Searches node and halts when a scope change is detected
+      # Searches node and halts when a scope change is detected, or at a
+      # DSL block that is evaluated against another receiver
       #
       # @param node [RuboCop::AST::Node] node to recursively search
       # @param predicate [Symbol] method to call with node as argument
@@ -56,7 +66,7 @@ module RuboCop
       def find_all(node, predicate)
         if public_send(predicate, node)
           [node]
-        elsif scope_change?(node) || example?(node)
+        elsif scope_change?(node) || example?(node) || unrelated_dsl?(node)
           []
         else
           find_all_in_scope(node, predicate)
