@@ -15,10 +15,12 @@ module RuboCop
       #   # bad
       #   allow(Foo).to receive(:bar) { "baz" }
       #   expect(Foo).to receive(:bar) { "baz" }
+      #   allow(Foo).to receive_message_chain(:bar, :baz) { "qux" }
       #
       #   # good
       #   allow(Foo).to receive(:bar).and_return("baz")
       #   expect(Foo).to receive(:bar).and_return("baz")
+      #   allow(Foo).to receive_message_chain(:bar, :baz).and_return("qux")
       #   # also good as the returned value is dynamic
       #   allow(Foo).to receive(:bar) { bar.baz }
       #
@@ -42,7 +44,9 @@ module RuboCop
         RESTRICT_ON_SEND = %i[and_return].freeze
 
         # @!method contains_stub?(node)
-        def_node_search :contains_stub?, '(send nil? :receive (...))'
+        def_node_search :contains_stub?, <<~PATTERN
+          {(send nil? :receive (...)) (send nil? :receive_message_chain ...)}
+        PATTERN
 
         # @!method stub_with_block?(node)
         def_node_matcher :stub_with_block?, '(block #contains_stub? ...)'
