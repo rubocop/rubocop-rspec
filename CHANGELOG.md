@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- Fix an incorrect autocorrect for `RSpec/ExcessiveDocstringSpacing` when the docstring has escape sequences or is split into `\`-separated parts. Such docstrings are still flagged but no longer autocorrected. ([@Starlexxx])
 - Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
 - Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmimx])
 - Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmimx])
