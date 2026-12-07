@@ -206,6 +206,47 @@ RSpec.describe RuboCop::Cop::RSpec::ReturnFromStub do
         end
       RUBY
     end
+
+    it 'finds static values returned from block in a method' do
+      expect_offense(<<~RUBY)
+        def stub_foo
+          allow(Foo).to receive(:bar) { 42 }
+                                      ^ Use `and_return` for static values.
+        end
+      RUBY
+
+      expect_correction(<<~RUBY)
+        def stub_foo
+          allow(Foo).to receive(:bar).and_return(42)
+        end
+      RUBY
+    end
+
+    it 'finds static values returned from a message chain block' do
+      expect_offense(<<~RUBY)
+        it do
+          allow(Foo).to receive_message_chain(:bar, :baz) { 42 }
+                                                          ^ Use `and_return` for static values.
+          allow(Foo).to receive_message_chain('bar.baz').with(1) { 42 }
+                                                                 ^ Use `and_return` for static values.
+        end
+      RUBY
+
+      expect_correction(<<~RUBY)
+        it do
+          allow(Foo).to receive_message_chain(:bar, :baz).and_return(42)
+          allow(Foo).to receive_message_chain('bar.baz').with(1).and_return(42)
+        end
+      RUBY
+    end
+
+    it 'ignores dynamic values returned from a message chain block' do
+      expect_no_offenses(<<~RUBY)
+        it do
+          allow(Foo).to receive_message_chain(:bar, :baz) { baz.qux }
+        end
+      RUBY
+    end
   end
 
   context 'with EnforcedStyle `block`' do
@@ -321,6 +362,29 @@ RSpec.describe RuboCop::Cop::RSpec::ReturnFromStub do
       expect_correction(<<~'RUBY')
         allow(Foo).to receive(:bar) { 'You called ' \
           'me' }
+      RUBY
+    end
+
+    it 'registers an offense for static values returned from a message chain' do
+      expect_offense(<<~RUBY)
+        it do
+          allow(Foo).to receive_message_chain(:bar, :baz).and_return(42)
+                                                          ^^^^^^^^^^ Use block for static values.
+        end
+      RUBY
+
+      expect_correction(<<~RUBY)
+        it do
+          allow(Foo).to receive_message_chain(:bar, :baz) { 42 }
+        end
+      RUBY
+    end
+
+    it 'ignores a message chain without a return value' do
+      expect_no_offenses(<<~RUBY)
+        it do
+          allow(Foo).to receive_message_chain(:bar, baz: 42)
+        end
       RUBY
     end
 
