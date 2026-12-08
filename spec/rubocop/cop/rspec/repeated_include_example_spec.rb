@@ -136,30 +136,57 @@ RSpec.describe RuboCop::Cop::RSpec::RepeatedIncludeExample do
           RUBY
         end
 
-        it "allows repeated #{include_method} with block" do
-          expect_no_offenses(<<~RUBY)
+        it "detects identical #{include_method} blocks" do
+          expect_offense(<<~RUBY, include_method: include_method)
             describe 'foo' do
-              #{include_method} 'one' do
-                'something'
+              %{include_method} 'one' do
+              ^{include_method}^^^^^^ Repeated include of shared_examples 'one' on line(s) [5]
+                let(:x) { 1 }
               end
-              #{include_method} 'one' do
-                'something'
+              %{include_method} 'one' do
+              ^{include_method}^^^^^^ Repeated include of shared_examples 'one' on line(s) [2]
+                let(:x) { 1 }
               end
-
-              #{include_method}('two') { rand }
-              #{include_method}('two') { rand }
             end
           RUBY
         end
 
-        it "allows repeated #{include_method} with passed block" do
+        it "distinguishes #{include_method} bodies and dynamic arguments" do
           expect_no_offenses(<<~RUBY)
             describe 'foo' do
-              #{include_method}('one', &block)
-              #{include_method}('one', &block)
+              #{include_method} 'one'
+              #{include_method}('one') {}
+              #{include_method}('one') { |x| x }
+              #{include_method}('one') { |x| x + 1 }
+              #{include_method}('one', make_value) { 42 }
+              #{include_method}('one', make_value) { 42 }
+            end
+          RUBY
+        end
 
-              #{include_method}('two', &:method)
-              #{include_method}('two', &:method)
+        it "detects a repeated #{include_method} with the same proc" do
+          expect_offense(<<~RUBY, include_method: include_method)
+            describe 'foo' do
+              setup = -> { let(:x) { 1 } }
+              %{include_method}('one', &setup)
+              ^{include_method}^^^^^^^^^^^^^^^ Repeated include of shared_examples 'one' on line(s) [4]
+              %{include_method}('one', &setup)
+              ^{include_method}^^^^^^^^^^^^^^^ Repeated include of shared_examples 'one' on line(s) [3]
+            end
+          RUBY
+        end
+
+        it "ignores computed and reassigned #{include_method} blocks" do
+          expect_no_offenses(<<~RUBY)
+            describe 'foo' do
+              #{include_method}('one', &build_setup)
+              #{include_method}('one', &build_setup)
+              other = -> { 3 }
+              setup = -> { let(:x) { 1 } }
+              #{include_method}('one', &other)
+              #{include_method}('one', &setup)
+              setup = -> { let(:x) { 2 } }
+              #{include_method}('one', &setup)
             end
           RUBY
         end
@@ -182,6 +209,26 @@ RSpec.describe RuboCop::Cop::RSpec::RepeatedIncludeExample do
   it_behaves_like 'detect repeated include examples', 'include_examples'
   it_behaves_like 'detect repeated include examples', 'it_behaves_like'
   it_behaves_like 'detect repeated include examples', 'it_should_behave_like'
+
+  it 'detects repeated symbol block passes across aliases' do
+    expect_offense(<<~RUBY)
+      describe 'foo' do
+        it_behaves_like('one', &:setup)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Repeated include of shared_examples 'one' on line(s) [3]
+        include_examples('one', &:setup)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Repeated include of shared_examples 'one' on line(s) [2]
+      end
+    RUBY
+  end
+
+  it 'skips a call with a block pass but no example name' do
+    expect_no_offenses(<<~RUBY)
+      describe 'foo' do
+        include_examples(&:setup)
+        include_examples(&:setup)
+      end
+    RUBY
+  end
 
   context 'with mixed include methods' do
     it 'registers an offense for repeated includes with no parameters' do

@@ -5,6 +5,9 @@ module RuboCop
     module RSpec
       # Check for repeated include of shared examples.
       #
+      # Shared examples with the same arguments are also compared when they
+      # customize the examples with identical blocks.
+      #
       # @example
       #   # bad
       #   describe 'foo' do
@@ -22,6 +25,12 @@ module RuboCop
       #   context 'foo' do
       #     it_should_behave_like 'a duck'
       #     it_should_behave_like 'a duck'
+      #   end
+      #
+      #   # bad
+      #   describe 'foo' do
+      #     it_behaves_like('a duck') { let(:color) { :green } }
+      #     it_behaves_like('a duck') { let(:color) { :green } }
       #   end
       #
       #   # good
@@ -51,50 +60,69 @@ module RuboCop
         MSG = 'Repeated include of shared_examples %<name>s ' \
               'on line(s) %<repeat>s'
 
-        # @!method several_include_examples?(node)
-        def_node_matcher :several_include_examples?, <<~PATTERN
-          (begin <#include_examples? #include_examples? ...>)
+        # @!method include_call(node)
+        def_node_matcher :include_call, <<~PATTERN
+          {$(send nil? #Includes.examples _ ...) (any_block $(send nil? #Includes.examples _ ...) ...)}
         PATTERN
 
-        # @!method include_examples?(node)
-        def_node_matcher :include_examples?,
-                         '(send nil? #Includes.examples ...)'
+        # @!method reusable_block_pass?(node)
+        def_node_matcher :reusable_block_pass?, '(block_pass {lvar sym})'
 
-        # @!method shared_examples_name(node)
-        def_node_matcher :shared_examples_name,
-                         '(send nil? #Includes.examples $_name ...)'
+        # @!method local_block_name(node)
+        def_node_matcher :local_block_name, '(block_pass (lvar $_))'
 
         def on_begin(node)
-          return unless several_include_examples?(node)
-
-          repeated_include_examples(node).each do |item, repeats|
-            add_offense(item, message: message(item, repeats))
+          repeated_groups(node).each do |group|
+            add_repeated_lines(group).each do |call, repeats|
+              add_offense(call, message: message(call, repeats))
+            end
           end
         end
 
         private
 
-        def repeated_include_examples(node)
-          items = node.children
-            .select { |child| literal_include_examples?(child) }
+        def repeated_groups(node)
+          calls = node.child_nodes.filter_map { |child| include_call(child) }
+          return [] if calls.size < 2
 
-          find_repeated_groups(
-            items,
-            key_proc: ->(child) { signature_keys(child) }
-          ).flat_map { |group| add_repeated_lines(group) }
+          calls.select! { |call| comparable_arguments?(call) }
+          writes = block_assignments(node)
+          key = ->(call) { signature(call, writes) }
+          find_repeated_groups(calls, key_proc: key)
         end
 
-        def literal_include_examples?(node)
-          include_examples?(node) &&
-            node.arguments.all?(&:recursive_literal_or_const?)
+        def comparable_arguments?(call)
+          return false if call.first_argument.block_pass_type?
+
+          call.arguments.all? do |arg|
+            arg.recursive_literal_or_const? || reusable_block_pass?(arg)
+          end
         end
 
-        def signature_keys(item)
-          item.arguments
+        def signature(call, writes)
+          name = local_block_name(call.last_argument)
+          if name
+            version = writes[name].count do |pos|
+              pos < call.source_range.begin_pos
+            end
+          end
+          [call.arguments, call.block_node&.children&.drop(1), version]
+        end
+
+        # An intervening reassignment means the same local can refer to
+        # different procs. Only look for writes when a local block is passed.
+        def block_assignments(node)
+          Hash.new do |writes, name|
+            writes[name] = node.each_descendant(:lvasgn).filter_map do |assign|
+              next unless assign.children.first == name
+
+              assign.source_range.begin_pos
+            end
+          end
         end
 
         def message(item, repeats)
-          format(MSG, name: shared_examples_name(item).source, repeat: repeats)
+          format(MSG, name: item.first_argument.source, repeat: repeats)
         end
       end
     end
