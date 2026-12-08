@@ -65,12 +65,6 @@ module RuboCop
           {$(send nil? #Includes.examples _ ...) (any_block $(send nil? #Includes.examples _ ...) ...)}
         PATTERN
 
-        # @!method reusable_block_pass?(node)
-        def_node_matcher :reusable_block_pass?, '(block_pass {lvar sym})'
-
-        # @!method local_block_name(node)
-        def_node_matcher :local_block_name, '(block_pass (lvar $_))'
-
         def on_begin(node)
           repeated_groups(node).each do |group|
             add_repeated_lines(group).each do |call, repeats|
@@ -83,42 +77,14 @@ module RuboCop
 
         def repeated_groups(node)
           calls = node.child_nodes.filter_map { |child| include_call(child) }
-          return [] if calls.size < 2
-
-          calls.select! { |call| comparable_arguments?(call) }
-          writes = block_assignments(node)
-          key = ->(call) { signature(call, writes) }
-          find_repeated_groups(calls, key_proc: key)
+          calls.select! do |call|
+            call.arguments.all?(&:recursive_literal_or_const?)
+          end
+          find_repeated_groups(calls, key_proc: method(:signature))
         end
 
-        def comparable_arguments?(call)
-          return false if call.first_argument.block_pass_type?
-
-          call.arguments.all? do |arg|
-            arg.recursive_literal_or_const? || reusable_block_pass?(arg)
-          end
-        end
-
-        def signature(call, writes)
-          name = local_block_name(call.last_argument)
-          if name
-            version = writes[name].count do |pos|
-              pos < call.source_range.begin_pos
-            end
-          end
-          [call.arguments, call.block_node&.children&.drop(1), version]
-        end
-
-        # An intervening reassignment means the same local can refer to
-        # different procs. Only look for writes when a local block is passed.
-        def block_assignments(node)
-          Hash.new do |writes, name|
-            writes[name] = node.each_descendant(:lvasgn).filter_map do |assign|
-              next unless assign.children.first == name
-
-              assign.source_range.begin_pos
-            end
-          end
+        def signature(call)
+          [call.arguments, call.block_node&.children&.drop(1)]
         end
 
         def message(item, repeats)
