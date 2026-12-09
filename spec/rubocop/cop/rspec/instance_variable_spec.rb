@@ -98,6 +98,14 @@ RSpec.describe RuboCop::Cop::RSpec::InstanceVariable do
     RUBY
   end
 
+  it 'ignores an instance variable inside a `Module.new` block' do
+    expect_no_offenses(<<~RUBY)
+      describe "Webserver plugin" do
+        let(:context) { Module.new { attr_reader @name } }
+      end
+    RUBY
+  end
+
   # Regression test for nevir/rubocop-rspec#115
   it 'ignores instance variables outside of specs' do
     expect_no_offenses(<<~RUBY, 'lib/source_code.rb')

@@ -53,7 +53,7 @@ module RuboCop
 
         # @!method dynamic_class?(node)
         def_node_matcher :dynamic_class?, <<~PATTERN
-          (block (send (const nil? :Class) :new ...) ...)
+          (block (send (const nil? {:Class :Module}) :new ...) ...)
         PATTERN
 
         # @!method reopened_class?(node)
