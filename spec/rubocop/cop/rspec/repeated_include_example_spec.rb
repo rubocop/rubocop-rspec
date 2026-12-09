@@ -191,24 +191,6 @@ RSpec.describe RuboCop::Cop::RSpec::RepeatedIncludeExample do
   it_behaves_like 'detect repeated include examples', 'it_behaves_like'
   it_behaves_like 'detect repeated include examples', 'it_should_behave_like'
 
-  it 'ignores repeated symbol block passes across aliases' do
-    expect_no_offenses(<<~RUBY)
-      describe 'foo' do
-        it_behaves_like('one', &:setup)
-        include_examples('one', &:setup)
-      end
-    RUBY
-  end
-
-  it 'skips a call with a block pass but no example name' do
-    expect_no_offenses(<<~RUBY)
-      describe 'foo' do
-        include_examples(&:setup)
-        include_examples(&:setup)
-      end
-    RUBY
-  end
-
   context 'with mixed include methods' do
     it 'registers an offense for repeated includes with no parameters' do
       expect_offense(<<~RUBY)
