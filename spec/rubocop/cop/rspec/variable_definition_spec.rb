@@ -49,6 +49,33 @@ RSpec.describe RuboCop::Cop::RSpec::VariableDefinition do
         let('user_name') { 'Adam' }
       RUBY
     end
+
+    it 'does not register offense for a non-RSpec `subject` without a block' do
+      expect_no_offenses(<<~RUBY)
+        RSpec.describe Foo do
+          let(:mail) do
+            Mail.new do
+              subject 'Account support request'
+            end
+          end
+        end
+      RUBY
+    end
+
+    it 'registers an offense for string name with a block pass' do
+      expect_offense(<<~RUBY)
+        RSpec.describe Foo do
+          let('user_name', &block)
+              ^^^^^^^^^^^ Use symbols for variable names.
+        end
+      RUBY
+
+      expect_correction(<<~RUBY)
+        RSpec.describe Foo do
+          let(:user_name, &block)
+        end
+      RUBY
+    end
   end
 
   context 'when EnforcedStyle is `strings`' do

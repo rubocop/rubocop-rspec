@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- Fix false positives for `RSpec/VariableDefinition` and `RSpec/VariableName` when a non-RSpec `subject` or `let` method is called without a block, such as `subject 'Hello'` in a `Mail.new` block. ([@minilan677-netizen])
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
 - Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
 - Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmimx])
@@ -1108,6 +1109,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@m-yamashita01]: https://github.com/M-Yamashita01
 [@marocchino]: https://github.com/marocchino
 [@miguelfteixeira]: https://github.com/miguelfteixeira
+[@minilan677-netizen]: https://github.com/minilan677-netizen
 [@mkenyon]: https://github.com/mkenyon
 [@mkrawc]: https://github.com/mkrawc
 [@mlarraz]: https://github.com/mlarraz
