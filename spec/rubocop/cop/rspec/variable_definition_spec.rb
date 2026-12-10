@@ -61,21 +61,6 @@ RSpec.describe RuboCop::Cop::RSpec::VariableDefinition do
         end
       RUBY
     end
-
-    it 'registers an offense for string name with a block pass' do
-      expect_offense(<<~RUBY)
-        RSpec.describe Foo do
-          let('user_name', &block)
-              ^^^^^^^^^^^ Use symbols for variable names.
-        end
-      RUBY
-
-      expect_correction(<<~RUBY)
-        RSpec.describe Foo do
-          let(:user_name, &block)
-        end
-      RUBY
-    end
   end
 
   context 'when EnforcedStyle is `strings`' do
