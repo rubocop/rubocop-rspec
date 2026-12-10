@@ -36,7 +36,7 @@ Read all the details in our [Upgrade to Version 3.x](https://docs.rubocop.org/ru
 
 ### Upgrading to RuboCop RSpec v2.x
 
-Read all the details in our [Upgrade to Version 2.x](https://docs.rubocop.org/rubocop-rspec/2.0/upgrade_to_version_2.html) document.
+Read all the details in our [Upgrade to Version 2.x](https://docs.rubocop.org/rubocop-rspec/upgrade_to_version_2.html) document.
 
 ## Usage
 
