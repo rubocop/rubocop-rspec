@@ -28,6 +28,7 @@ module RuboCop
       register_cop :DescribedClass, "#{__dir__}/rspec/described_class"
       register_cop :DescribedClassModuleWrapping, "#{__dir__}/rspec/described_class_module_wrapping"
       register_cop :Dialect, "#{__dir__}/rspec/dialect"
+      register_cop :DisallowedMetadata, "#{__dir__}/rspec/disallowed_metadata"
       register_cop :DiscardedMatcher, "#{__dir__}/rspec/discarded_matcher"
       register_cop :DuplicatedMetadata, "#{__dir__}/rspec/duplicated_metadata"
       register_cop :EmptyExampleGroup, "#{__dir__}/rspec/empty_example_group"

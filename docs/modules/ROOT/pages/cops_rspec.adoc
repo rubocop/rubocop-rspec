@@ -1219,6 +1219,57 @@ end
 
 * https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/Dialect
 
+[#rspecdisallowedmetadata]
+== RSpec/DisallowedMetadata
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Pending
+| Yes
+| No
+| <<next>>
+| -
+|===
+
+Checks for disallowed metadata keys on examples and example groups.
+
+Use `DisallowedKeys` to keep debugging tags out of committed specs.
+A key is flagged regardless of its value. Hook filters can still use it.
+
+[#examples-rspecdisallowedmetadata]
+=== Examples
+
+[#disallowedkeys_-_debug_-headless_-rspecdisallowedmetadata]
+==== DisallowedKeys: [debug, headless]
+
+[source,ruby]
+----
+# bad
+it 'opens the browser', headless: false do; end
+describe 'checkout', :debug do; end
+
+# good
+it 'opens the browser', type: :system do; end
+describe 'checkout' do; end
+----
+
+[#configurable-attributes-rspecdisallowedmetadata]
+=== Configurable attributes
+
+|===
+| Name | Default value | Configurable values
+
+| DisallowedKeys
+| `[]`
+| Array
+|===
+
+[#references-rspecdisallowedmetadata]
+=== References
+
+* https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/DisallowedMetadata
+
 [#rspecdiscardedmatcher]
 == RSpec/DiscardedMatcher
 

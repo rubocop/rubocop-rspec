@@ -311,6 +311,13 @@ RSpec/Dialect:
   VersionAdded: '1.33'
   Reference: https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/Dialect
 
+RSpec/DisallowedMetadata:
+  Description: Checks for disallowed metadata keys on examples and example groups.
+  Enabled: pending
+  DisallowedKeys: []
+  VersionAdded: "<<next>>"
+  Reference: https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/DisallowedMetadata
+
 RSpec/DiscardedMatcher:
   Description: Checks for matchers that are used in void context.
   Enabled: pending
