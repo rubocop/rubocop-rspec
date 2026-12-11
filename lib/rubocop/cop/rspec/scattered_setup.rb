@@ -10,6 +10,10 @@ module RuboCop
       # as unifying them would typically make the code harder to read.
       # Hooks defined in class methods are also ignored.
       #
+      # Autocorrection does not merge a hook into an earlier one when a `let!`
+      # or `subject!` is defined between them, because they run as `before`
+      # hooks and the merge would change the order in which the setup runs.
+      #
       # @example
       #   # bad
       #   describe Foo do
@@ -85,6 +89,7 @@ module RuboCop
 
         def autocorrect(corrector, first_occurrence, occurrence)
           return if first_occurrence == occurrence || !first_occurrence.body
+          return if let_bang_between?(first_occurrence, occurrence)
 
           # Take heredocs into account
           body = occurrence.body&.source_range&.with(
@@ -95,6 +100,17 @@ module RuboCop
                                  "\n#{body&.source}")
           corrector.remove(range_by_whole_lines(occurrence.source_range,
                                                 include_final_newline: true))
+        end
+
+        def let_bang_between?(first_occurrence, occurrence)
+          first_occurrence.right_siblings
+            .take_while { |sibling| !sibling.equal?(occurrence) }
+            .any? { |sibling| let_bang?(sibling) }
+        end
+
+        def let_bang?(node)
+          (let?(node) || subject?(node)) &&
+            %i[let! subject!].include?(node.method_name)
         end
       end
     end
