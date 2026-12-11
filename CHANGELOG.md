@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- [#939](https://github.com/rubocop/rubocop-rspec/issues/939): Fix `RSpec/Be` missing a block passed to the `be` matcher. ([@NieZhuZhu])
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
 - Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
 - Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmimx])
@@ -1120,6 +1121,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@nevir]: https://github.com/nevir
 [@ngouy]: https://github.com/ngouy
 [@nickcampbell18]: https://github.com/nickcampbell18
+[@niezhuzhu]: https://github.com/NieZhuZhu
 [@nijikon]: https://github.com/nijikon
 [@onk]: https://github.com/onk
 [@onumis]: https://github.com/onumis
