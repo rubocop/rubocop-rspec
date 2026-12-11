@@ -43,7 +43,7 @@ module RuboCop
 
         # @!method output?(node)
         def_node_matcher :output?, <<~PATTERN
-          (send nil? KERNEL_METHODS ...)
+          [(send nil? KERNEL_METHODS ...) !(send nil? :p)]
         PATTERN
 
         # @!method io_output?(node)
