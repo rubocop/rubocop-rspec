@@ -5,6 +5,9 @@ module RuboCop
     module RSpec
       # Check for repeated include of shared examples.
       #
+      # Shared examples with the same arguments are also compared when they
+      # customize the examples with identical blocks.
+      #
       # @example
       #   # bad
       #   describe 'foo' do
@@ -22,6 +25,12 @@ module RuboCop
       #   context 'foo' do
       #     it_should_behave_like 'a duck'
       #     it_should_behave_like 'a duck'
+      #   end
+      #
+      #   # bad
+      #   describe 'foo' do
+      #     it_behaves_like('a duck') { let(:color) { :green } }
+      #     it_behaves_like('a duck') { let(:color) { :green } }
       #   end
       #
       #   # good
@@ -51,50 +60,35 @@ module RuboCop
         MSG = 'Repeated include of shared_examples %<name>s ' \
               'on line(s) %<repeat>s'
 
-        # @!method several_include_examples?(node)
-        def_node_matcher :several_include_examples?, <<~PATTERN
-          (begin <#include_examples? #include_examples? ...>)
+        # @!method include_call(node)
+        def_node_matcher :include_call, <<~PATTERN
+          {$(send nil? #Includes.examples _ ...) (any_block $(send nil? #Includes.examples _ ...) ...)}
         PATTERN
 
-        # @!method include_examples?(node)
-        def_node_matcher :include_examples?,
-                         '(send nil? #Includes.examples ...)'
-
-        # @!method shared_examples_name(node)
-        def_node_matcher :shared_examples_name,
-                         '(send nil? #Includes.examples $_name ...)'
-
         def on_begin(node)
-          return unless several_include_examples?(node)
-
-          repeated_include_examples(node).each do |item, repeats|
-            add_offense(item, message: message(item, repeats))
+          repeated_groups(node).each do |group|
+            add_repeated_lines(group).each do |call, repeats|
+              add_offense(call, message: message(call, repeats))
+            end
           end
         end
 
         private
 
-        def repeated_include_examples(node)
-          items = node.children
-            .select { |child| literal_include_examples?(child) }
-
-          find_repeated_groups(
-            items,
-            key_proc: ->(child) { signature_keys(child) }
-          ).flat_map { |group| add_repeated_lines(group) }
+        def repeated_groups(node)
+          calls = node.child_nodes.filter_map { |child| include_call(child) }
+          calls.select! do |call|
+            call.arguments.all?(&:recursive_literal_or_const?)
+          end
+          find_repeated_groups(calls, key_proc: method(:signature))
         end
 
-        def literal_include_examples?(node)
-          include_examples?(node) &&
-            node.arguments.all?(&:recursive_literal_or_const?)
-        end
-
-        def signature_keys(item)
-          item.arguments
+        def signature(call)
+          [call.arguments, call.block_node&.children&.drop(1)]
         end
 
         def message(item, repeats)
-          format(MSG, name: shared_examples_name(item).source, repeat: repeats)
+          format(MSG, name: item.first_argument.source, repeat: repeats)
         end
       end
     end

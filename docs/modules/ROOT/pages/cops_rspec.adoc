@@ -5722,6 +5722,9 @@ end
 
 Check for repeated include of shared examples.
 
+Shared examples with the same arguments are also compared when they
+customize the examples with identical blocks.
+
 [#examples-rspecrepeatedincludeexample]
 === Examples
 
@@ -5743,6 +5746,12 @@ end
 context 'foo' do
   it_should_behave_like 'a duck'
   it_should_behave_like 'a duck'
+end
+
+# bad
+describe 'foo' do
+  it_behaves_like('a duck') { let(:color) { :green } }
+  it_behaves_like('a duck') { let(:color) { :green } }
 end
 
 # good

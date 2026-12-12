@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- Detect repeated shared examples with identical customization blocks in `RSpec/RepeatedIncludeExample`. ([@akzarma])
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
 - Fix false positives for `RSpec/Output` on calls to `p` without a receiver or arguments. ([@Starlexxx])
 - Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
@@ -1025,6 +1026,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@ahukkanen]: https://github.com/ahukkanen
 [@akiomik]: https://github.com/akiomik
 [@akrox58]: https://github.com/akrox58
+[@akzarma]: https://github.com/akzarma
 [@alexwayfer]: https://github.com/AlexWayfer
 [@andrewfader]: https://github.com/andrewfader
 [@andrykonchin]: https://github.com/andrykonchin
