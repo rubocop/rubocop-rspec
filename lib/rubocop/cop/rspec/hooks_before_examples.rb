@@ -38,6 +38,10 @@ module RuboCop
           }
         PATTERN
 
+        def self.autocorrect_incompatible_with
+          [RSpec::ScatteredSetup]
+        end
+
         def on_block(node)
           return unless example_group_with_body?(node)
 

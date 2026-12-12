@@ -119,6 +119,14 @@ RSpec.describe RuboCop::Cop::RSpec::Output do
     RUBY
   end
 
+  it 'does not register an offense for a `p` helper used in an array' do
+    expect_no_offenses(<<~RUBY)
+      let(:p) { parent }
+
+      it { expect(relatives).to match_array [p, child] }
+    RUBY
+  end
+
   it 'registers an offense for methods without arguments' do
     expect_offense(<<~RUBY)
       print
