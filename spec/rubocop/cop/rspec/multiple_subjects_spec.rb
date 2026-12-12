@@ -115,6 +115,8 @@ RSpec.describe RuboCop::Cop::RSpec::MultipleSubjects do
   it 'ignores subject calls in a DSL block called on a constant in a let' do
     expect_no_offenses(<<~RUBY)
       describe 'hello there' do
+        subject(:ability) { definition.ability }
+
         let(:definition) do
           AbilityDefinition.define do
             subject(:foo) { can :read }
@@ -128,6 +130,8 @@ RSpec.describe RuboCop::Cop::RSpec::MultipleSubjects do
   it 'ignores subject calls in a DSL block on described_class in a let' do
     expect_no_offenses(<<~RUBY)
       describe AbilityDefinition do
+        subject(:ability) { definition.ability }
+
         let(:definition) do
           described_class.define do
             subject(:foo) { can :read }
