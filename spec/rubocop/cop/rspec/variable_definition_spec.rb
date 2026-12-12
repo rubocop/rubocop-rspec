@@ -49,6 +49,18 @@ RSpec.describe RuboCop::Cop::RSpec::VariableDefinition do
         let('user_name') { 'Adam' }
       RUBY
     end
+
+    it 'does not register offense for a non-RSpec `subject` without a block' do
+      expect_no_offenses(<<~RUBY)
+        RSpec.describe Foo do
+          let(:mail) do
+            Mail.new do
+              subject 'Account support request'
+            end
+          end
+        end
+      RUBY
+    end
   end
 
   context 'when EnforcedStyle is `strings`' do

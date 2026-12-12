@@ -183,6 +183,20 @@ RSpec.describe RuboCop::Cop::RSpec::VariableName do
         RUBY
       end
     end
+
+    context 'when a non-RSpec `subject` is called without a block' do
+      it 'does not register an offense' do
+        expect_no_offenses(<<~RUBY)
+          RSpec.describe Foo do
+            let(:mail) do
+              Mail.new do
+                subject 'Account support request'
+              end
+            end
+          end
+        RUBY
+      end
+    end
   end
 
   context 'when configured for `camelCase`' do
