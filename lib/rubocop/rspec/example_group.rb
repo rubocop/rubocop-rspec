@@ -64,8 +64,6 @@ module RuboCop
         end
       end
 
-      # A `let` or `subject` body runs inside an example, where no
-      # group-level declaration can be made
       def memoized_helper?(node)
         let?(node) || subject?(node)
       end
