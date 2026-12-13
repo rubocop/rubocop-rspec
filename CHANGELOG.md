@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- Fix an incorrect autocorrect for `RSpec/Eq` when the argument immediately follows `==`, starts on a new line, or is a braced hash. ([@ChinesePrince07])
 - Detect repeated shared examples with identical customization blocks in `RSpec/RepeatedIncludeExample`. ([@akzarma])
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
 - Fix false positives for `RSpec/Output` on calls to `p` without a receiver or arguments. ([@Starlexxx])
@@ -1046,6 +1047,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@brianhawley]: https://github.com/BrianHawley
 [@cbliard]: https://github.com/cbliard
 [@cfabianski]: https://github.com/cfabianski
+[@chineseprince07]: https://github.com/ChinesePrince07
 [@clupprich]: https://github.com/clupprich
 [@composerinteralia]: https://github.com/composerinteralia
 [@corsonknowles]: https://github.com/corsonknowles
