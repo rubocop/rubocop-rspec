@@ -11,6 +11,7 @@
 - Fix false positives for `RSpec/InstanceVariable` when an instance variable is used inside a `Module.new` block. ([@corsonknowles])
 - Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmimx])
 - Reduce allocations in `RSpec/VariableDefinition` and `RSpec/VariableName` by matching variable definitions without a capture. ([@corsonknowles])
+- Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
 
 ## 3.11.0 (2026-11-27)
 
@@ -1136,6 +1137,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@pirj]: https://github.com/pirj
 [@pocke]: https://github.com/pocke
 [@pstengel]: https://github.com/pstengel
+[@pvcresin]: https://github.com/pvcresin
 [@qqism]: https://github.com/QQism
 [@r7kamura]: https://github.com/r7kamura
 [@rafix02]: https://github.com/Rafix02

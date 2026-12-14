@@ -35,6 +35,24 @@ RSpec.describe RuboCop::Cop::RSpec::VerifiedDoubleReference do
             #{verified_double}(::Foo::Bar)
           RUBY
         end
+
+        it 'flags but does not correct a string reference ' \
+           'that is not a constant name' do
+          expect_offense(<<~RUBY, verified_double: verified_double)
+            %{verified_double}('Foo bar')
+            _{verified_double} ^^^^^^^^^ Use a constant class reference for verified doubles. String references are not verifying unless the class is loaded.
+            %{verified_double}('foo')
+            _{verified_double} ^^^^^ Use a constant class reference for verified doubles. String references are not verifying unless the class is loaded.
+            %{verified_double}('Foo::bar')
+            _{verified_double} ^^^^^^^^^^ Use a constant class reference for verified doubles. String references are not verifying unless the class is loaded.
+            %{verified_double}('Foo.new')
+            _{verified_double} ^^^^^^^^^ Use a constant class reference for verified doubles. String references are not verifying unless the class is loaded.
+            %{verified_double}('')
+            _{verified_double} ^^ Use a constant class reference for verified doubles. String references are not verifying unless the class is loaded.
+          RUBY
+
+          expect_no_corrections
+        end
       end
     end
   end
