@@ -11,7 +11,7 @@
 - Fix false positives for `RSpec/InstanceVariable` when an instance variable is used inside a `Module.new` block. ([@corsonknowles])
 - Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmimx])
 - Reduce allocations in `RSpec/VariableDefinition` and `RSpec/VariableName` by matching variable definitions without a capture. ([@corsonknowles])
-- Fix an incorrect autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. Such references are still flagged but no longer autocorrected. ([@pvcresin])
+- Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
 
 ## 3.11.0 (2026-11-27)
 
