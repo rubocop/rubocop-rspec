@@ -5434,6 +5434,10 @@ end
 
 Checks for redundant predicate matcher.
 
+The cop reports `be_match` but does not autocorrect it. The predicate
+calls `match?` on the actual value, whereas `match` can succeed on
+equality without calling `match?`.
+
 [#examples-rspecredundantpredicatematcher]
 === Examples
 
