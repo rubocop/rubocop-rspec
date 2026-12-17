@@ -64,23 +64,6 @@ RSpec.describe RuboCop::Cop::RSpec::ReceiveNever do
     RUBY
   end
 
-  it 'registers an offense with complex expect block' do
-    expect_offense(<<~RUBY)
-      expect { foo }.to receive(:bar).never
-                                      ^^^^^ Use `not_to receive` instead of `never`.
-    RUBY
-
-    expect_correction(<<~RUBY)
-      expect { foo }.not_to receive(:bar)
-    RUBY
-  end
-
-  it 'does not register an offense for allow with complex block' do
-    expect_no_offenses(<<~RUBY)
-      allow { foo }.to receive(:bar).never
-    RUBY
-  end
-
   it 'does not register an offense for expect(...).not_to receive(...)' do
     expect_no_offenses(<<~RUBY)
       expect(foo).not_to receive(:bar)

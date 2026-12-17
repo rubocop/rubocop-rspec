@@ -34,7 +34,6 @@ module RuboCop
           (send
             {
               (send nil? {:expect :expect_any_instance_of} ...)
-              (block (send nil? :expect) ...)
               (send nil? :is_expected)
             }
             :to ...)
