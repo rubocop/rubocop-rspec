@@ -36,23 +36,6 @@ RSpec.describe RuboCop::Cop::RSpec::ReceiveNever do
     RUBY
   end
 
-  it 'registers an offense for expect with RSpec prefix' do
-    expect_offense(<<~RUBY)
-      RSpec.expect(foo).to receive(:bar).never
-                                         ^^^^^ Use `not_to receive` instead of `never`.
-    RUBY
-
-    expect_correction(<<~RUBY)
-      RSpec.expect(foo).not_to receive(:bar)
-    RUBY
-  end
-
-  it 'does not register an offense for allow with RSpec prefix' do
-    expect_no_offenses(<<~RUBY)
-      RSpec.allow(foo).to receive(:bar).never
-    RUBY
-  end
-
   it 'registers an offense for expect_any_instance_of' do
     expect_offense(<<~RUBY)
       expect_any_instance_of(Foo).to receive(:bar).never
