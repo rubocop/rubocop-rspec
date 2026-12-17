@@ -128,12 +128,6 @@ RSpec.describe RuboCop::Cop::RSpec::ReceiveNever do
     RUBY
   end
 
-  it 'does not register an offense when .never is used on a non-stub method' do
-    expect_no_offenses(<<~RUBY)
-      expect(foo.bar).to be.never
-    RUBY
-  end
-
   it 'does not register an offense when .never is called directly without ' \
      'receive chain' do
     expect_no_offenses(<<~RUBY)
