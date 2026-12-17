@@ -23,6 +23,28 @@ RSpec.describe RuboCop::Cop::RSpec::ReceiveNever do
     RUBY
   end
 
+  it 'registers an offense when another method is called after never' do
+    expect_offense(<<~RUBY)
+      expect(foo).to receive(:bar).never.with(1)
+                                   ^^^^^ Use `not_to receive` instead of `never`.
+    RUBY
+
+    expect_correction(<<~RUBY)
+      expect(foo).not_to receive(:bar).with(1)
+    RUBY
+  end
+
+  it 'registers an offense when never has a block' do
+    expect_offense(<<~RUBY)
+      expect(foo).to receive(:bar).never { :baz }
+                                   ^^^^^ Use `not_to receive` instead of `never`.
+    RUBY
+
+    expect_correction(<<~RUBY)
+      expect(foo).not_to receive(:bar) { :baz }
+    RUBY
+  end
+
   it 'does not register an offense for allow(...).to receive(...).never' do
     expect_no_offenses(<<~RUBY)
       allow(foo).to receive(:bar).never

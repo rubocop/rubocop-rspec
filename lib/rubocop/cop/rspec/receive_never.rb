@@ -42,23 +42,23 @@ module RuboCop
 
         def on_send(node)
           return unless method_on_stub?(node)
-          return unless used_with_expect?(node)
+          return unless (expectation = expect_to_receive(node))
 
           add_offense(node.loc.selector) do |corrector|
-            autocorrect(corrector, node)
+            autocorrect(corrector, node, expectation)
           end
         end
 
         private
 
-        def used_with_expect?(node)
-          node.each_ancestor(:send).any? do |ancestor|
+        def expect_to_receive(node)
+          node.each_ancestor(:send).find do |ancestor|
             expect_to_receive?(ancestor)
           end
         end
 
-        def autocorrect(corrector, node)
-          corrector.replace(node.parent.loc.selector, 'not_to')
+        def autocorrect(corrector, node, expectation)
+          corrector.replace(expectation.loc.selector, 'not_to')
           range = node.loc.dot.with(end_pos: node.loc.selector.end_pos)
           corrector.remove(range)
         end
