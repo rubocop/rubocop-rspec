@@ -22,30 +22,20 @@ RSpec.describe RuboCop::Cop::RSpec::DiscardedMatcher do
     RUBY
   end
 
-  it 'registers an offense for standalone `receive`' do
+  it 'registers an offense for standalone `include`' do
     expect_offense(<<~RUBY)
       specify do
-        expect(foo).to receive(:bar)
-        receive(:baz).and_return(1)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^ The result of `receive` is not used. Did you mean to chain it with `.and`?
+        expect(foo).to include(bar)
+        include(baz)
+        ^^^^^^^^^^^^ The result of `include` is not used. Did you mean to chain it with `.and`?
       end
     RUBY
   end
 
-  it 'does not register an offense for `receive_messages`' do
+  it 'does not register an offense for correctly placed matcher' do
     expect_no_offenses(<<~RUBY)
       specify do
-        expect { result }.to receive_messages(foo: 1, bar: 2)
-      end
-    RUBY
-  end
-
-  it 'registers an offense for standalone `receive_message_chain`' do
-    expect_offense(<<~RUBY)
-      specify do
-        expect(foo).to receive(:bar)
-        receive_message_chain(:baz, :qux)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ The result of `receive_message_chain` is not used. Did you mean to chain it with `.and`?
+        expect(foo).to include(bar)
       end
     RUBY
   end
@@ -70,28 +60,10 @@ RSpec.describe RuboCop::Cop::RSpec::DiscardedMatcher do
     RUBY
   end
 
-  it 'registers an offense for standalone `have_received`' do
-    expect_offense(<<~RUBY)
-      specify do
-        expect(foo).to have_received(:bar)
-        have_received(:baz)
-        ^^^^^^^^^^^^^^^^^^^ The result of `have_received` is not used. Did you mean to chain it with `.and`?
-      end
-    RUBY
-  end
-
   it 'does not register an offense for `output`' do
     expect_no_offenses(<<~RUBY)
       specify do
         expect { result }.to output('foo').to_stdout
-      end
-    RUBY
-  end
-
-  it 'does not register an offense for `have_received`' do
-    expect_no_offenses(<<~RUBY)
-      specify do
-        expect(foo).to have_received(:bar)
       end
     RUBY
   end
@@ -117,22 +89,6 @@ RSpec.describe RuboCop::Cop::RSpec::DiscardedMatcher do
   it 'does not register an offense for `change` in parenthesized arg' do
     expect_no_offenses(<<~RUBY)
       expect { result }.to (change { obj.bar })
-    RUBY
-  end
-
-  it 'does not register an offense when `receive` is used with `allow`' do
-    expect_no_offenses(<<~RUBY)
-      specify do
-        allow(foo).to receive(:bar).and_return(1)
-      end
-    RUBY
-  end
-
-  it 'does not register an offense for `receive`' do
-    expect_no_offenses(<<~RUBY)
-      specify do
-        expect(foo).to receive(:bar)
-      end
     RUBY
   end
 
@@ -311,7 +267,7 @@ RSpec.describe RuboCop::Cop::RSpec::DiscardedMatcher do
       expect_offense(<<~RUBY)
         specify do
           expect(foo).to \\
-            receive(:bar)
+            include(bar)
             custom_matcher(:foo)
             ^^^^^^^^^^^^^^^^^^^^ The result of `custom_matcher` is not used. Did you mean to chain it with `.and`?
         end
