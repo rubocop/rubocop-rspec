@@ -32,10 +32,10 @@ RSpec.describe RuboCop::Cop::RSpec::DiscardedMatcher do
     RUBY
   end
 
-  it 'does not register an offense for `receive_messages`' do
+  it 'does not register an offense for correcly placed matcher' do
     expect_no_offenses(<<~RUBY)
       specify do
-        expect { result }.to receive_messages(foo: 1, bar: 2)
+        expect(foo).to receive_messages(foo: 1, bar: 2)
       end
     RUBY
   end
