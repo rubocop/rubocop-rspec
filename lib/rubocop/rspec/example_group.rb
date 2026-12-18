@@ -41,7 +41,8 @@ module RuboCop
 
       # Recursively search for predicate within the current scope
       #
-      # Searches node and halts when a scope change is detected
+      # Searches node and halts when a scope change is detected, or at an
+      # example or memoized helper
       #
       # @param node [RuboCop::AST::Node] node to recursively search
       # @param predicate [Symbol] method to call with node as argument
@@ -56,11 +57,15 @@ module RuboCop
       def find_all(node, predicate)
         if public_send(predicate, node)
           [node]
-        elsif scope_change?(node) || example?(node)
+        elsif scope_change?(node) || example?(node) || memoized_helper?(node)
           []
         else
           find_all_in_scope(node, predicate)
         end
+      end
+
+      def memoized_helper?(node)
+        let?(node) || subject?(node)
       end
     end
   end
