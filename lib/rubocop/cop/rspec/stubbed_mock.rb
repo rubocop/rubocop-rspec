@@ -109,12 +109,16 @@ module RuboCop
         #   @example source that matches
         #     receive_message_chain(:foo, bar: 'baz')
         #
+        #   @example source that matches
+        #     receive_message_chain(:foo, bar: 'baz').with('qux')
+        #
         #   @param node [RuboCop::AST::Node]
         #   @yield [RuboCop::AST::Node] matcher
         def_node_matcher :matcher_with_hash, <<~PATTERN
           {
-            (send nil? :receive_messages hash)           # receive_messages(foo: 'bar', baz: 'qux')
-            (send nil? :receive_message_chain ... hash)  # receive_message_chain(:foo, bar: 'baz')
+            (send nil? :receive_messages hash)                            # receive_messages(foo: 'bar', baz: 'qux')
+            (send nil? :receive_message_chain ... hash)                   # receive_message_chain(:foo, bar: 'baz')
+            (send (send nil? :receive_message_chain ... hash) :with ...)  # receive_message_chain(:foo, bar: 'baz').with('qux')
           }
         PATTERN
 

@@ -102,6 +102,13 @@ RSpec.describe RuboCop::Cop::RSpec::StubbedMock do
     RUBY
   end
 
+  it 'flags `receive_message_chain` with a hash response and `.with`' do
+    expect_offense(<<~RUBY)
+      expect(foo).to receive_message_chain(:foo, bar: 777).with(1)
+      ^^^^^^^^^^^ Prefer `allow` over `expect` when configuring a response.
+    RUBY
+  end
+
   it 'flags block-pass' do
     expect_offense(<<~RUBY)
       canned = -> { 42 }
@@ -138,6 +145,7 @@ RSpec.describe RuboCop::Cop::RSpec::StubbedMock do
       allow(foo).to receive(:bar).with(42) { 'hello world' }
       allow(foo).to receive_messages(foo: 42, bar: 777)
       allow(foo).to receive_message_chain(:foo, bar: 777)
+      allow(foo).to receive_message_chain(:foo, bar: 777).with(1)
       allow(foo).to receive_message_chain(:foo, :bar).and_return(777)
       allow(foo).to receive_message_chain(:foo, :bar) { 777 }
       allow(foo).to receive(:bar, &canned)
