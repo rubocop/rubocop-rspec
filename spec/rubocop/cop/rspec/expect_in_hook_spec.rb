@@ -32,7 +32,7 @@ RSpec.describe RuboCop::Cop::RSpec::ExpectInHook do
       around do
         expect(something).to eq('foo')
         ^^^^^^ Do not use `expect` in `around` hook
-        is_expected(something).to eq('foo')
+        is_expected.to eq('foo')
         ^^^^^^^^^^^ Do not use `is_expected` in `around` hook
         expect_any_instance_of(Something).to receive(:foo)
         ^^^^^^^^^^^^^^^^^^^^^^ Do not use `expect_any_instance_of` in `around` hook
@@ -81,7 +81,7 @@ RSpec.describe RuboCop::Cop::RSpec::ExpectInHook do
         around do
           expect(something).to eq('foo')
           ^^^^^^ Do not use `expect` in `around` hook
-          is_expected(something).to eq('foo')
+          is_expected.to eq('foo')
           ^^^^^^^^^^^ Do not use `is_expected` in `around` hook
           expect_any_instance_of(Something).to receive(:foo)
           ^^^^^^^^^^^^^^^^^^^^^^ Do not use `expect_any_instance_of` in `around` hook
@@ -97,7 +97,7 @@ RSpec.describe RuboCop::Cop::RSpec::ExpectInHook do
         around do
           expect(something).to eq('foo')
           ^^^^^^ Do not use `expect` in `around` hook
-          is_expected(something).to eq('foo')
+          is_expected.to eq('foo')
           ^^^^^^^^^^^ Do not use `is_expected` in `around` hook
           expect_any_instance_of(Something).to receive(:foo)
           ^^^^^^^^^^^^^^^^^^^^^^ Do not use `expect_any_instance_of` in `around` hook
