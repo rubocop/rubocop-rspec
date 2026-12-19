@@ -227,4 +227,17 @@ RSpec.describe RuboCop::Cop::RSpec::ScatteredSetup do
       end
     RUBY
   end
+
+  it 'ignores hooks of another DSL nested in a let' do
+    expect_no_offenses(<<~RUBY)
+      describe Foo do
+        let(:app) do
+          Class.new(Sinatra::Base) do
+            before { bar }
+            before { baz }
+          end
+        end
+      end
+    RUBY
+  end
 end
