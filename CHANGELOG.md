@@ -14,6 +14,7 @@
 - Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmimx])
 - Reduce allocations in `RSpec/VariableDefinition` and `RSpec/VariableName` by matching variable definitions without a capture. ([@corsonknowles])
 - Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
+- Add support for `receive_message_chain` with `with` and block-pass to `RSpec/StubbedMock`. ([@pirj])
 
 ## 3.11.0 (2026-11-27)
 
