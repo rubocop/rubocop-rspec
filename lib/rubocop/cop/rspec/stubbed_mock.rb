@@ -129,17 +129,22 @@ module RuboCop
         #     receive(:foo, &canned)
         #
         #   @example source that matches
+        #     receive(:foo).with('bar', &canned)
+        #
+        #   @example source that matches
         #     receive_message_chain(:foo, :bar, &canned)
         #
         #   @example source that matches
-        #     receive(:foo).with('bar', &canned)
+        #     receive_message_chain(:foo, :bar).with('baz', &canned)
         #
         #   @param node [RuboCop::AST::Node]
         #   @yield [RuboCop::AST::Node] matcher
         def_node_matcher :matcher_with_blockpass, <<~PATTERN
           {
             (send nil? { :receive :receive_message_chain } ... block_pass)  # receive(:foo, &canned)
-            (send (send nil? :receive ...) :with ... block_pass)            # receive(:foo).with('foo', &canned)
+            (send
+              (send nil? { :receive :receive_message_chain } ...)           # receive(:foo).with('foo', &canned)
+              :with ... block_pass)
           }
         PATTERN
 
