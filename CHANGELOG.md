@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- Skip autocorrect for `be_match` in `RSpec/RedundantPredicateMatcher` because `match` can change the result of the expectation. ([@Yahiro025])
 - Fix an incorrect autocorrect for `RSpec/MetadataStyle`, `RSpec/EmptyMetadata`, and `RSpec/DuplicatedMetadata` when the metadata follows a comma with trailing whitespace on the previous line. ([@Starlexxx])
 - Detect repeated shared examples with identical customization blocks in `RSpec/RepeatedIncludeExample`. ([@akzarma])
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
@@ -1175,6 +1176,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@viralpraxis]: https://github.com/viralpraxis
 [@vzvu3k6k]: https://github.com/vzvu3k6k
 [@walf443]: https://github.com/walf443
+[@yahiro025]: https://github.com/Yahiro025
 [@yasu551]: https://github.com/yasu551
 [@ybiquitous]: https://github.com/ybiquitous
 [@ydah]: https://github.com/ydah
