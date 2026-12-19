@@ -33,8 +33,7 @@ module RuboCop
         def_node_matcher :expect_to_receive?, <<~PATTERN
           (send
             {
-              (send #rspec? {:expect :expect_any_instance_of} ...)
-              (block (send #rspec? :expect) ...)
+              (send nil? {:expect :expect_any_instance_of} ...)
               (send nil? :is_expected)
             }
             :to ...)
