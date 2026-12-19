@@ -58,7 +58,10 @@ module RuboCop
         end
 
         def autocorrect(corrector, node)
-          corrector.replace(node.parent.loc.selector, 'not_to')
+          expectation = node.each_ancestor(:send).find do |ancestor|
+            expect_to_receive?(ancestor)
+          end
+          corrector.replace(expectation.loc.selector, 'not_to')
           range = node.loc.dot.with(end_pos: node.loc.selector.end_pos)
           corrector.remove(range)
         end
