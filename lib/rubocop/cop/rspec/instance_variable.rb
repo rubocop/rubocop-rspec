@@ -101,7 +101,8 @@ module RuboCop
         end
 
         def class_like?(block)
-          defines_method?(block.body) && !contains_rspec_block?(block)
+          defines_method?(block.body) && !contains_rspec_block?(block) &&
+            !inside_example_context?(block)
         end
 
         def defines_method?(body)
@@ -111,6 +112,12 @@ module RuboCop
 
         def contains_rspec_block?(block)
           block.each_node(:block).any? { |node| rspec_block?(node) }
+        end
+
+        def inside_example_context?(block)
+          block.each_ancestor(:block).any? do |node|
+            example?(node) || hook?(node) || let?(node) || subject?(node)
+          end
         end
 
         def rspec_block?(node)

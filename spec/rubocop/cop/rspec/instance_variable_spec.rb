@@ -174,6 +174,23 @@ RSpec.describe RuboCop::Cop::RSpec::InstanceVariable do
     RUBY
   end
 
+  it 'flags instance variables in a block that defines methods inside an ' \
+     'example' do
+    expect_offense(<<~RUBY)
+      describe User do
+        it do
+          Object.new.tap do |o|
+            def o.name
+              'x'
+            end
+            expect(@user).to be_valid
+                   ^^^^^ Avoid instance variables - use let, a method call, or a local variable (if possible).
+          end
+        end
+      end
+    RUBY
+  end
+
   it 'ignores an instance variable that is the whole body of a dynamic class' do
     expect_no_offenses(<<~RUBY)
       describe MyClass do
