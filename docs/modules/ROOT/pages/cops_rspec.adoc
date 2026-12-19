@@ -194,11 +194,13 @@ cases it's better to specify what exactly is the expected value.
 ----
 # bad
 expect(foo).to be
+expect(values).to all be(&:positive?)
 
 # good
 expect(foo).to be_truthy
 expect(foo).to be 1.0
 expect(foo).to be(true)
+expect(values).to all satisfy(&:positive?)
 ----
 
 [#references-rspecbe]
