@@ -30,12 +30,17 @@ module RuboCop
         #   @example source that matches
         #     receive(:foo).with('bar')
         #
+        #   @example source that matches
+        #     receive_message_chain(:foo, :bar).with('baz')
+        #
         #   @param node [RuboCop::AST::Node]
         #   @return [Array<RuboCop::AST::Node>] matching nodes
         def_node_matcher :message_expectation?, <<~PATTERN
           {
-            (send nil? { :receive :receive_message_chain } ...)  # receive(:foo)
-            (send (send nil? :receive ...) :with ...)            # receive(:foo).with('bar')
+            (send nil? { :receive :receive_message_chain } ...)   # receive(:foo)
+            (send
+              (send nil? { :receive :receive_message_chain } ...) # receive(:foo).with('bar')
+              :with ...)
           }
         PATTERN
 
