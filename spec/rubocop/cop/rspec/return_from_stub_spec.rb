@@ -380,10 +380,18 @@ RSpec.describe RuboCop::Cop::RSpec::ReturnFromStub do
       RUBY
     end
 
-    it 'ignores a message chain without a return value' do
+    it 'ignores a message chain with a hash return value' do
       expect_no_offenses(<<~RUBY)
         it do
           allow(Foo).to receive_message_chain(:bar, baz: 42)
+        end
+      RUBY
+    end
+
+    it 'ignores a message chain without a return value' do
+      expect_no_offenses(<<~RUBY)
+        it do
+          allow(Foo).to receive_message_chain(:bar, :baz)
         end
       RUBY
     end
