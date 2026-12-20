@@ -11,6 +11,13 @@ module RuboCop
       #
       # This cop can be configured using the `EnforcedStyle` option
       #
+      # The cop checks both `allow` and `expect`. When configuring a response,
+      # prefer `allow` (see `RSpec/StubbedMock`).
+      #
+      # `receive_messages` calls are ignored. The hash form of
+      # `receive_message_chain`, e.g. `receive_message_chain(:bar, baz: 42)`,
+      # is accepted and not reported.
+      #
       # @example `EnforcedStyle: and_return` (default)
       #   # bad
       #   allow(Foo).to receive(:bar) { "baz" }
