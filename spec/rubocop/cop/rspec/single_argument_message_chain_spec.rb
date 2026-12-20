@@ -70,25 +70,24 @@ RSpec.describe RuboCop::Cop::RSpec::SingleArgumentMessageChain do
         expect_offense(<<~RUBY)
           before do
             allow(foo).to receive_message_chain([:one]) { :two }
-                          ^^^^^^^^^^^^^^^^^^^^^ Use `receive` instead of calling `receive_message_chain` with a single argument.
+                          ^^^^^^^^^^^^^^^^^^^^^ Pass the messages as separate arguments to `receive_message_chain` instead of wrapping them in an array.
           end
         RUBY
 
-        expect_correction(<<~RUBY)
-          before do
-            allow(foo).to receive(:one) { :two }
-          end
-        RUBY
+        expect_no_corrections
       end
     end
 
     context 'with multiple-element array argument' do
-      it "doesn't report an offense" do
-        expect_no_offenses(<<~RUBY)
+      it 'reports an offense' do
+        expect_offense(<<~RUBY)
           before do
             allow(foo).to receive_message_chain([:one, :two]) { :many }
+                          ^^^^^^^^^^^^^^^^^^^^^ Pass the messages as separate arguments to `receive_message_chain` instead of wrapping them in an array.
           end
         RUBY
+
+        expect_no_corrections
       end
     end
 
@@ -155,16 +154,6 @@ RSpec.describe RuboCop::Cop::RSpec::SingleArgumentMessageChain do
           allow(foo).to receive_message_chain('bar.baz' => 42)
           allow(foo).to receive_message_chain('bar.baz': 42)
           allow(foo).to receive_message_chain(chain => 42)
-        end
-      RUBY
-    end
-
-    it 'accepts a chain in a single-element array argument' do
-      expect_no_offenses(<<~RUBY)
-        before do
-          allow(foo).to receive_message_chain(['bar.baz']) { 42 }
-          allow(foo).to receive_message_chain([chain]) { 42 }
-          allow(foo).to receive_message_chain([*chain]) { 42 }
         end
       RUBY
     end
