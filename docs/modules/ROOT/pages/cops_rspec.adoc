@@ -1234,7 +1234,7 @@ end
 
 Checks for matchers that are used in void context.
 
-Matcher calls like `change`, `receive`, etc. that appear as
+Matcher calls like `change`, `include`, etc. that appear as
 standalone expressions have their result silently discarded.
 This usually means a missing `.and` to chain compound matchers.
 

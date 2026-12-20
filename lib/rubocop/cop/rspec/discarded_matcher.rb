@@ -5,7 +5,7 @@ module RuboCop
     module RSpec
       # Checks for matchers that are used in void context.
       #
-      # Matcher calls like `change`, `receive`, etc. that appear as
+      # Matcher calls like `change`, `include`, etc. that appear as
       # standalone expressions have their result silently discarded.
       # This usually means a missing `.and` to chain compound matchers.
       #
@@ -38,10 +38,7 @@ module RuboCop
         MSG = 'The result of `%<method>s` is not used. ' \
               'Did you mean to chain it with `.and`?'
 
-        MATCHER_METHODS = %i[
-          change have_received output
-          receive receive_messages receive_message_chain
-        ].to_set.freeze
+        MATCHER_METHODS = %i[change include output].to_set.freeze
 
         def on_send(node)
           check_discarded_matcher(node, node)
