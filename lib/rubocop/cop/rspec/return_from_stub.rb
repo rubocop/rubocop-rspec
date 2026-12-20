@@ -14,12 +14,10 @@ module RuboCop
       # @example `EnforcedStyle: and_return` (default)
       #   # bad
       #   allow(Foo).to receive(:bar) { "baz" }
-      #   expect(Foo).to receive(:bar) { "baz" }
       #   allow(Foo).to receive_message_chain(:bar, :baz) { "qux" }
       #
       #   # good
       #   allow(Foo).to receive(:bar).and_return("baz")
-      #   expect(Foo).to receive(:bar).and_return("baz")
       #   allow(Foo).to receive_message_chain(:bar, :baz).and_return("qux")
       #   # also good as the returned value is dynamic
       #   allow(Foo).to receive(:bar) { bar.baz }
@@ -27,11 +25,11 @@ module RuboCop
       # @example `EnforcedStyle: block`
       #   # bad
       #   allow(Foo).to receive(:bar).and_return("baz")
-      #   expect(Foo).to receive(:bar).and_return("baz")
+      #   allow(Foo).to receive_message_chain(:bar, :baz).and_return("qux")
       #
       #   # good
       #   allow(Foo).to receive(:bar) { "baz" }
-      #   expect(Foo).to receive(:bar) { "baz" }
+      #   allow(Foo).to receive_message_chain(:bar, :baz) { "qux" }
       #   # also good as the returned value is dynamic
       #   allow(Foo).to receive(:bar).and_return(bar.baz)
       #
