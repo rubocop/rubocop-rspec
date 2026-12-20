@@ -99,7 +99,7 @@ RSpec.describe RuboCop::Cop::RSpec::SingleArgumentMessageChain do
                           ^^^^^^^^^^^^^^^^^^^^^ Use `receive` instead of calling `receive_message_chain` with a single argument.
             allow(foo).to receive_message_chain("bar" => 42)
                           ^^^^^^^^^^^^^^^^^^^^^ Use `receive` instead of calling `receive_message_chain` with a single argument.
-            allow(foo).to receive_message_chain(:"\#{foo}" => 42)
+            allow(foo).to receive_message_chain('bar-baz': 42)
                           ^^^^^^^^^^^^^^^^^^^^^ Use `receive` instead of calling `receive_message_chain` with a single argument.
           end
         RUBY
@@ -108,7 +108,7 @@ RSpec.describe RuboCop::Cop::RSpec::SingleArgumentMessageChain do
           before do
             allow(foo).to receive(:bar).and_return(42)
             allow(foo).to receive("bar").and_return(42)
-            allow(foo).to receive(:"\#{foo}").and_return(42)
+            allow(foo).to receive(:"bar-baz").and_return(42)
           end
         RUBY
       end
@@ -126,23 +126,6 @@ RSpec.describe RuboCop::Cop::RSpec::SingleArgumentMessageChain do
         expect_correction(<<~RUBY)
           before do
             allow(foo).to(receive(:bar).and_return(42))
-          end
-        RUBY
-      end
-    end
-
-    context 'with single-key hash argument with a quoted symbol key' do
-      it 'reports an offense' do
-        expect_offense(<<~RUBY)
-          before do
-            allow(foo).to receive_message_chain('bar-baz': 42)
-                          ^^^^^^^^^^^^^^^^^^^^^ Use `receive` instead of calling `receive_message_chain` with a single argument.
-          end
-        RUBY
-
-        expect_correction(<<~RUBY)
-          before do
-            allow(foo).to receive(:"bar-baz").and_return(42)
           end
         RUBY
       end

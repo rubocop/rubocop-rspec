@@ -15,6 +15,7 @@
 - Reduce allocations in `RSpec/VariableDefinition` and `RSpec/VariableName` by matching variable definitions without a capture. ([@corsonknowles])
 - Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
 - Remove detection of invalid RSpec syntax from `RSpec/ReceiveNever`. ([@pirj])
+- Clean up `RSpec/SingleArgumentMessageChain` cop from invalid cases. ([@pirj])
 
 ## 3.11.0 (2026-11-27)
 
