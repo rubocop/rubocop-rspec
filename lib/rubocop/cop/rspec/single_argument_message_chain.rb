@@ -13,8 +13,7 @@ module RuboCop
       #   allow(foo).to receive(:bar).and_return(42)
       #
       #   # also good
-      #   allow(foo).to receive(:bar, :baz)
-      #   allow(foo).to receive("bar.baz")
+      #   allow(foo).to receive_message_chain(:bar, :baz).and_return(42)
       #
       class SingleArgumentMessageChain < Base
         extend AutoCorrector
