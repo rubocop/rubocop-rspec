@@ -16,6 +16,7 @@
 - Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
 - Remove detection of invalid RSpec syntax from `RSpec/ReceiveNever`. ([@pirj])
 - Clean up `RSpec/SingleArgumentMessageChain` cop from invalid cases. ([@pirj])
+- Fix an incorrect autocorrect for `RSpec/ChangeByZero` with `NegatedMatcher` that duplicated `&` and `|`, or deleted other code on the same line as `.by(0)`. ([@NotAFlightRisk])
 
 ## 3.11.0 (2026-11-27)
 
@@ -1131,6 +1132,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@ngouy]: https://github.com/ngouy
 [@nickcampbell18]: https://github.com/nickcampbell18
 [@nijikon]: https://github.com/nijikon
+[@notaflightrisk]: https://github.com/NotAFlightRisk
 [@onk]: https://github.com/onk
 [@onumis]: https://github.com/onumis
 [@oshiro3]: https://github.com/oshiro3
