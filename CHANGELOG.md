@@ -13,6 +13,7 @@
 - Fix false positives for `RSpec/InstanceVariable` when an instance variable is used inside a `Module.new` block. ([@corsonknowles])
 - Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmimx])
 - Reduce allocations in `RSpec/VariableDefinition` and `RSpec/VariableName` by matching variable definitions without a capture. ([@corsonknowles])
+- Allow `RSpec/SpecFilePathFormat` to ignore multiple values of the same metadata key (e.g. `type: :feature` + `type: :job`) and boolean tags. Hash configurations now merge with the default, so `IgnoreMetadata: {type: feature}` ignores both feature and routing specs. Set `inherit_mode: {override: [IgnoreMetadata]}` on the cop to replace the default. Only direct pairs in the trailing metadata Hash match, so `describe Foo, foo: { type: :routing }` is no longer ignored by the default filter. ([@snowyukitty])
 - Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
 - Remove detection of invalid RSpec syntax from `RSpec/ReceiveNever`. ([@pirj])
 
@@ -1158,6 +1159,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@seanpdoyle]: https://github.com/seanpdoyle
 [@sl4vr]: https://github.com/sl4vr
 [@smcgivern]: https://github.com/smcgivern
+[@snowyukitty]: https://github.com/snowyukitty
 [@splattael]: https://github.com/splattael
 [@starlexxx]: https://github.com/Starlexxx
 [@stephannv]: https://github.com/stephannv
