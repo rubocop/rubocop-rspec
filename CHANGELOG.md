@@ -9,9 +9,9 @@
 - Fix an incorrect autocorrect for `RSpec/ExcessiveDocstringSpacing` when the docstring has escape sequences, is a percent string literal, or is split into `\`-separated parts. Such docstrings are still flagged but no longer autocorrected. ([@Starlexxx])
 - Fix an incorrect autocorrect for `RSpec/ScatteredSetup` that moved a hook above a `let!`, `subject!`, `include_context` or `include_examples`, changing the order the setup ran in. ([@APX403])
 - Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
-- Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmimx])
+- Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmirzac])
 - Fix false positives for `RSpec/InstanceVariable` when an instance variable is used inside a `Module.new` block. ([@corsonknowles])
-- Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmimx])
+- Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmirzac])
 - Reduce allocations in `RSpec/VariableDefinition` and `RSpec/VariableName` by matching variable definitions without a capture. ([@corsonknowles])
 - Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
 - Remove detection of invalid RSpec syntax from `RSpec/ReceiveNever`. ([@pirj])
@@ -1039,7 +1039,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@anthony-robin]: https://github.com/anthony-robin
 [@apx403]: https://github.com/APX403
 [@aried3r]: https://github.com/aried3r
-[@asimmimx]: https://github.com/Asimmimx
+[@asimmirzac]: https://github.com/Asimmirzac
 [@baberthal]: https://github.com/baberthal
 [@backus]: https://github.com/backus
 [@bbatsov]: https://github.com/bbatsov
