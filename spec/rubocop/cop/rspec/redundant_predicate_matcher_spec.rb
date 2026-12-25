@@ -116,15 +116,17 @@ RSpec.describe RuboCop::Cop::RSpec::RedundantPredicateMatcher do
     RUBY
   end
 
-  it 'registers an offense when using `be_match`' do
+  it 'registers an offense without replacing the `match?` predicate' do
     expect_offense(<<~RUBY)
       expect(foo).to be_match(/bar/)
                      ^^^^^^^^^^^^^^^ Use `match` instead of `be_match`.
+      expect(Token.new('FOO')).to be_match('FOO')
+                                  ^^^^^^^^^^^^^^^ Use `match` instead of `be_match`.
+      expect('foo$').not_to be_match('foo$')
+                            ^^^^^^^^^^^^^^^^ Use `match` instead of `be_match`.
     RUBY
 
-    expect_correction(<<~RUBY)
-      expect(foo).to match(/bar/)
-    RUBY
+    expect_no_corrections
   end
 
   it 'registers an offense when using `be_respond_to`' do
