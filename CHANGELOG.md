@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- [#939](https://github.com/rubocop/rubocop-rspec/issues/939): Detect a block passed to the `be` matcher in `RSpec/Be`. ([@NieZhuZhu])
 - Fix an incorrect autocorrect for `RSpec/MetadataStyle`, `RSpec/EmptyMetadata`, and `RSpec/DuplicatedMetadata` when the metadata follows a comma with trailing whitespace on the previous line. ([@Starlexxx])
 - Detect repeated shared examples with identical customization blocks in `RSpec/RepeatedIncludeExample`. ([@akzarma])
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
@@ -1131,6 +1132,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@nevir]: https://github.com/nevir
 [@ngouy]: https://github.com/ngouy
 [@nickcampbell18]: https://github.com/nickcampbell18
+[@niezhuzhu]: https://github.com/NieZhuZhu
 [@nijikon]: https://github.com/nijikon
 [@notaflightrisk]: https://github.com/NotAFlightRisk
 [@onk]: https://github.com/onk
