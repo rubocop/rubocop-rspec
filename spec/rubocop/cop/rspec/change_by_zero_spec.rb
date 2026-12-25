@@ -356,6 +356,63 @@ RSpec.describe RuboCop::Cop::RSpec::ChangeByZero do
         end
       RUBY
     end
+
+    it 'registers an offense and autocorrect when ' \
+       'the argument to `by` is zero with compound expectations (`&`/`|`) ' \
+       'without line break before `.by(0)`' do
+      expect_offense(<<~RUBY)
+        it do
+          expect { foo }.to change(Foo, :bar).by(0) & change(Foo, :baz).by(0)
+                            ^^^^^^^^^^^^^^^^^^^^^^^ Prefer `not_change` with compound expectations over `change.by(0)`.
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^ Prefer `not_change` with compound expectations over `change.by(0)`.
+          expect { foo }
+            .to change { Foo.bar }.by(0) |
+                ^^^^^^^^^^^^^^^^^^^^^^^^ Prefer `not_change` with compound expectations over `change.by(0)`.
+                change { Foo.baz }.by(0)
+                ^^^^^^^^^^^^^^^^^^^^^^^^ Prefer `not_change` with compound expectations over `change.by(0)`.
+        end
+      RUBY
+
+      expect_correction(<<~RUBY)
+        it do
+          expect { foo }.to not_change(Foo, :bar) & not_change(Foo, :baz)
+          expect { foo }
+            .to not_change { Foo.bar } |
+                not_change { Foo.baz }
+        end
+      RUBY
+    end
+
+    it 'registers an offense and autocorrect when ' \
+       'the argument to `by` is zero with compound expectations ' \
+       'with other code on the `.by(0)` line' do
+      expect_offense(<<~RUBY)
+        it do
+          expect { foo }
+            .to change {
+                ^^^^^^^^ Prefer `not_change` with compound expectations over `change.by(0)`.
+              Foo.bar
+            }.by(0)
+            .and change { Foo.baz }
+          expect { foo }
+            .to change(Foo, :bar)
+                ^^^^^^^^^^^^^^^^^ Prefer `not_change` with compound expectations over `change.by(0)`.
+            .by(0).and change(Foo, :baz)
+        end
+      RUBY
+
+      expect_correction(<<~RUBY)
+        it do
+          expect { foo }
+            .to not_change {
+              Foo.bar
+            }
+            .and change { Foo.baz }
+          expect { foo }
+            .to not_change(Foo, :bar).and change(Foo, :baz)
+        end
+      RUBY
+    end
   end
 
   it 'does not register an offense when the argument to `by` is not zero' do
