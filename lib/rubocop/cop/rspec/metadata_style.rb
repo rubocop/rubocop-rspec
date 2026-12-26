@@ -66,8 +66,12 @@ module RuboCop
         def autocorrect_symbol(corrector, node)
           return if match_ambiguous_trailing_metadata?(node.parent)
 
-          remove_with_preceding_comma(corrector, node)
-          insert_pair(corrector, node)
+          if node.equal?(node.parent.last_argument)
+            corrector.replace(node, format_symbol_to_pair_source(node))
+          else
+            remove_with_preceding_comma(corrector, node)
+            insert_pair(corrector, node)
+          end
         end
 
         def bad_metadata_pair?(node)
@@ -94,10 +98,8 @@ module RuboCop
         end
 
         def insert_pair_as_last_argument(corrector, node)
-          corrector.insert_before(
-            node.parent.location.end || node.parent.source_range.with(
-              begin_pos: node.parent.source_range.end_pos
-            ),
+          corrector.insert_after(
+            node.parent.last_argument,
             ", #{format_symbol_to_pair_source(node)}"
           )
         end
