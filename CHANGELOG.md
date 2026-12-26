@@ -17,6 +17,7 @@
 - Remove detection of invalid RSpec syntax from `RSpec/ReceiveNever`. ([@pirj])
 - Clean up `RSpec/SingleArgumentMessageChain` cop from invalid cases. ([@pirj])
 - Fix an incorrect autocorrect for `RSpec/ChangeByZero` with `NegatedMatcher` that duplicated `&` and `|`, or deleted other code on the same line as `.by(0)`. ([@NotAFlightRisk])
+- Fix an incorrect autocorrect for `RSpec/ScatteredSetup` that moved code into a heredoc at the end of the first hook. ([@eduardo-afonsojr])
 
 ## 3.11.0 (2026-11-27)
 
@@ -1071,6 +1072,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@dvandersluis]: https://github.com/dvandersluis
 [@earlopain]: https://github.com/earlopain
 [@edgibbs]: https://github.com/edgibbs
+[@eduardo-afonsojr]: https://github.com/eduardo-afonsojr
 [@eikes]: https://github.com/eikes
 [@eitoball]: https://github.com/eitoball
 [@elebow]: https://github.com/elebow
