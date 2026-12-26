@@ -88,9 +88,41 @@ module RuboCop
 
         def valid_usage?(node)
           node.each_ancestor(:block).any? do |block|
+            next false unless in_body?(block, node)
+
             dynamic_class?(block) || reopened_class?(block) ||
-              custom_matcher?(block)
+              custom_matcher?(block) || class_like?(block)
           end
+        end
+
+        def in_body?(block, node)
+          block.body.equal?(node) ||
+            block.body&.source_range&.contains?(node.source_range)
+        end
+
+        def class_like?(block)
+          defines_method?(block.body) && !contains_rspec_block?(block) &&
+            !inside_example_context?(block)
+        end
+
+        def defines_method?(body)
+          statements = body.begin_type? ? body.children : [body]
+          statements.any?(&:any_def_type?)
+        end
+
+        def contains_rspec_block?(block)
+          block.each_node(:block).any? { |node| rspec_block?(node) }
+        end
+
+        def inside_example_context?(block)
+          block.each_ancestor(:block).any? do |node|
+            example?(node) || hook?(node) || let?(node) || subject?(node)
+          end
+        end
+
+        def rspec_block?(node)
+          spec_group?(node) || example?(node) || hook?(node) ||
+            let?(node) || subject?(node) || include?(node)
         end
 
         def assignment_only?
