@@ -17,6 +17,7 @@
 - Remove detection of invalid RSpec syntax from `RSpec/ReceiveNever`. ([@pirj])
 - Clean up `RSpec/SingleArgumentMessageChain` cop from invalid cases. ([@pirj])
 - Fix an incorrect autocorrect for `RSpec/ChangeByZero` with `NegatedMatcher` that duplicated `&` and `|`, or deleted other code on the same line as `.by(0)`. ([@NotAFlightRisk])
+- Change `RSpec/InstanceVariable` to only check examples, hooks, `let` and `subject` blocks, and methods defined in example groups. This fixes false positives for anonymous controllers and other DSL blocks. ([@corsonknowles], [@bquorning])
 
 ## 3.11.0 (2026-11-27)
 

@@ -3179,6 +3179,11 @@ end
 
 Checks for instance variable usage in specs.
 
+Only code that runs on the example is checked: examples, hooks,
+`let` and `subject` blocks, and methods defined in an example group.
+Instance variables elsewhere, such as in an anonymous controller
+defined with `controller do`, belong to another object.
+
 This cop can be configured with the option `AssignmentOnly` which
 will configure the cop to only register offenses on instance
 variable usage if the instance variable is also assigned within
@@ -3199,6 +3204,15 @@ end
 describe MyClass do
   let(:foo) { [] }
   it { expect(foo).to be_empty }
+end
+
+# good
+describe MyController do
+  controller do
+    def index
+      render json: @resource
+    end
+  end
 end
 ----
 
