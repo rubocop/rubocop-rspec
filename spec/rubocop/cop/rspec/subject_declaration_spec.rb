@@ -51,6 +51,32 @@ RSpec.describe RuboCop::Cop::RSpec::SubjectDeclaration do
         end
       end
 
+      it 'is an offense without parentheses' do
+        expect_offense(<<~RUBY, subject: subject.inspect)
+          let %{subject} do
+          ^^^^^{subject} Use subject explicitly rather than using let
+            'some subject'
+          end
+        RUBY
+
+        expect_correction(<<~RUBY)
+          subject do
+            'some subject'
+          end
+        RUBY
+      end
+
+      it 'is an offense with a block pass without parentheses' do
+        expect_offense(<<~RUBY, subject: subject.inspect)
+          let %{subject}, &block
+          ^^^^^{subject}^^^^^^^^ Use subject explicitly rather than using let
+        RUBY
+
+        expect_correction(<<~RUBY)
+          subject &block
+        RUBY
+      end
+
       it 'is an offense when declared redundantly with `subject`' do
         expect_offense(<<~RUBY, subject: subject.inspect)
           subject(%{subject}) { 'some subject' }

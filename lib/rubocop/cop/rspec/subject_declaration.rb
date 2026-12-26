@@ -49,7 +49,7 @@ module RuboCop
 
         def first_argument_range(node)
           if node.arguments.one?
-            node.loc.begin.join(node.loc.end)
+            node.loc.selector.end.join(node.source_range.end)
           else
             node.first_argument.source_range.with(
               end_pos: node.arguments[1].source_range.begin_pos
