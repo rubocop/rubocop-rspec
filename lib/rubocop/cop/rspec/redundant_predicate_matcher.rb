@@ -5,6 +5,10 @@ module RuboCop
     module RSpec
       # Checks for redundant predicate matcher.
       #
+      # The cop reports `be_match` but does not autocorrect it. The predicate
+      # calls `match?` on the actual value, whereas `match` can succeed on
+      # equality without calling `match?`.
+      #
       # @example
       #   # bad
       #   expect(foo).to be_exist(bar)
@@ -33,9 +37,9 @@ module RuboCop
           replaced = replaced_method_name(method_name)
           add_offense(node, message: message(method_name,
                                              replaced)) do |corrector|
-            unless node.method?(:be_all)
-              corrector.replace(node.loc.selector, replaced)
-            end
+            next if node.method?(:be_all) || node.method?(:be_match)
+
+            corrector.replace(node.loc.selector, replaced)
           end
         end
 
