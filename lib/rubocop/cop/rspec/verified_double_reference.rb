@@ -35,6 +35,8 @@ module RuboCop
         MSG = 'Use a constant class reference for verified doubles. ' \
               'String references are not verifying unless the class is loaded.'
 
+        CONSTANT_NAME = /\A(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*\z/.freeze
+
         RESTRICT_ON_SEND = Set[
           :class_double,
           :class_spy,
@@ -58,6 +60,8 @@ module RuboCop
         def on_send(node)
           verified_double(node) do |string_argument_node|
             add_offense(string_argument_node) do |corrector|
+              next unless CONSTANT_NAME.match?(string_argument_node.value)
+
               autocorrect(corrector, string_argument_node)
             end
           end

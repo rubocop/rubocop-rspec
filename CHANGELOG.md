@@ -3,14 +3,23 @@
 ## Master (Unreleased)
 
 - Fix an incorrect autocorrect for `RSpec/Eq` when the argument immediately follows `==`, starts on a new line, or is a braced hash. ([@ChinesePrince07])
+- [#939](https://github.com/rubocop/rubocop-rspec/issues/939): Detect a block passed to the `be` matcher in `RSpec/Be`. ([@NieZhuZhu])
+- Fix an incorrect autocorrect for `RSpec/MetadataStyle`, `RSpec/EmptyMetadata`, and `RSpec/DuplicatedMetadata` when the metadata follows a comma with trailing whitespace on the previous line. ([@Starlexxx])
 - Detect repeated shared examples with identical customization blocks in `RSpec/RepeatedIncludeExample`. ([@akzarma])
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
 - Fix false positives for `RSpec/Output` on calls to `p` without a receiver or arguments. ([@Starlexxx])
+- Fix an incorrect autocorrect for `RSpec/ExcessiveDocstringSpacing` when the docstring has escape sequences, is a percent string literal, or is split into `\`-separated parts. Such docstrings are still flagged but no longer autocorrected. ([@Starlexxx])
+- Fix an incorrect autocorrect for `RSpec/ScatteredSetup` that moved a hook above a `let!`, `subject!`, `include_context` or `include_examples`, changing the order the setup ran in. ([@APX403])
 - Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
-- Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmimx])
+- Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmirzac])
 - Fix false positives for `RSpec/InstanceVariable` when an instance variable is used inside a `Module.new` block. ([@corsonknowles])
-- Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmimx])
+- Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmirzac])
 - Reduce allocations in `RSpec/VariableDefinition` and `RSpec/VariableName` by matching variable definitions without a capture. ([@corsonknowles])
+- Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
+- Remove detection of invalid RSpec syntax from `RSpec/ReceiveNever`. ([@pirj])
+- Clean up `RSpec/SingleArgumentMessageChain` cop from invalid cases. ([@pirj])
+- Fix an incorrect autocorrect for `RSpec/ChangeByZero` with `NegatedMatcher` that duplicated `&` and `|`, or deleted other code on the same line as `.by(0)`. ([@NotAFlightRisk])
+- Fix an error for `RSpec/SubjectDeclaration` when the subject is declared without parentheses, such as `let :subject do`. ([@eduardo-afonsojr])
 
 ## 3.11.0 (2026-11-27)
 
@@ -1035,7 +1044,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@anthony-robin]: https://github.com/anthony-robin
 [@apx403]: https://github.com/APX403
 [@aried3r]: https://github.com/aried3r
-[@asimmimx]: https://github.com/Asimmimx
+[@asimmirzac]: https://github.com/Asimmirzac
 [@baberthal]: https://github.com/baberthal
 [@backus]: https://github.com/backus
 [@bbatsov]: https://github.com/bbatsov
@@ -1066,6 +1075,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@dvandersluis]: https://github.com/dvandersluis
 [@earlopain]: https://github.com/earlopain
 [@edgibbs]: https://github.com/edgibbs
+[@eduardo-afonsojr]: https://github.com/eduardo-afonsojr
 [@eikes]: https://github.com/eikes
 [@eitoball]: https://github.com/eitoball
 [@elebow]: https://github.com/elebow
@@ -1126,7 +1136,9 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@nevir]: https://github.com/nevir
 [@ngouy]: https://github.com/ngouy
 [@nickcampbell18]: https://github.com/nickcampbell18
+[@niezhuzhu]: https://github.com/NieZhuZhu
 [@nijikon]: https://github.com/nijikon
+[@notaflightrisk]: https://github.com/NotAFlightRisk
 [@onk]: https://github.com/onk
 [@onumis]: https://github.com/onumis
 [@oshiro3]: https://github.com/oshiro3
@@ -1137,6 +1149,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@pirj]: https://github.com/pirj
 [@pocke]: https://github.com/pocke
 [@pstengel]: https://github.com/pstengel
+[@pvcresin]: https://github.com/pvcresin
 [@qqism]: https://github.com/QQism
 [@r7kamura]: https://github.com/r7kamura
 [@rafix02]: https://github.com/Rafix02

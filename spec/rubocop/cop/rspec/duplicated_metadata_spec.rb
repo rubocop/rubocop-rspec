@@ -34,6 +34,20 @@ RSpec.describe RuboCop::Cop::RSpec::DuplicatedMetadata do
     end
   end
 
+  it 'removes duplicated metadata after a comma with trailing whitespace' do
+    expect_offense(<<~RUBY)
+      describe 'Something', :a,\s
+               :a do
+               ^^ Avoid duplicated metadata.
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      describe 'Something', :a do
+      end
+    RUBY
+  end
+
   context 'when metadata is duplicated in different order' do
     it 'registers offense' do
       expect_offense(<<~RUBY)

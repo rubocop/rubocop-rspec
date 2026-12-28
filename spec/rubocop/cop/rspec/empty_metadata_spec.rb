@@ -34,6 +34,20 @@ RSpec.describe RuboCop::Cop::RSpec::EmptyMetadata do
     end
   end
 
+  it 'removes empty metadata after a comma with trailing whitespace' do
+    expect_offense(<<~RUBY)
+      describe 'Something',\s
+               {} do
+               ^^ Avoid empty metadata hash.
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      describe 'Something' do
+      end
+    RUBY
+  end
+
   it 'registers no offense for splat kwargs metadata' do
     expect_no_offenses(<<~RUBY)
       describe 'Something', **{ a: b } do
