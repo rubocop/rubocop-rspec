@@ -203,6 +203,48 @@ RSpec.describe RuboCop::Cop::RSpec::ScatteredSetup do
     RUBY
   end
 
+  it 'moves the body below a heredoc at the end of the first hook' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before do
+        ^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 7).
+          foo <<~TEXT
+            Hello World!
+          TEXT
+        end
+        before { bar }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      describe Foo do
+        before do
+          foo <<~TEXT
+            Hello World!
+          TEXT
+      bar#{' '}
+        end
+      end
+    RUBY
+  end
+
+  it 'flags but does not autocorrect when a heredoc ends after ' \
+     'the first hook' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before { foo(<<~TEXT) }
+        ^^^^^^^^^^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 5).
+          Hello World!
+        TEXT
+        before { bar }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+      end
+    RUBY
+
+    expect_no_corrections
+  end
+
   it 'flags but does not autocorrect hooks with a `let!` between them' do
     expect_offense(<<~RUBY)
       describe Foo do

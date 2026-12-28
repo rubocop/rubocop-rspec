@@ -97,18 +97,35 @@ module RuboCop
         end
 
         def autocorrect(corrector, first_occurrence, occurrence)
-          return if first_occurrence == occurrence || !first_occurrence.body
-          return if setup_between?(first_occurrence, occurrence)
+          return unless mergeable?(first_occurrence, occurrence)
 
           # Take heredocs into account
           body = occurrence.body&.source_range&.with(
             end_pos: final_end_location(occurrence).begin_pos
           )
 
-          corrector.insert_after(first_occurrence.body,
+          corrector.insert_after(final_body_location(first_occurrence.body),
                                  "\n#{body&.source}")
           corrector.remove(range_by_whole_lines(occurrence.source_range,
                                                 include_final_newline: true))
+        end
+
+        def mergeable?(first_occurrence, occurrence)
+          return false if first_occurrence == occurrence
+          return false if first_occurrence.body.nil?
+          return false if setup_between?(first_occurrence, occurrence)
+          return false if heredoc_after_end?(first_occurrence)
+
+          true
+        end
+
+        def final_body_location(body)
+          [body.source_range, *heredoc_endings(body)].max_by(&:last_line)
+        end
+
+        # `before { foo(<<~TEXT) }`, where the heredoc ends after the hook.
+        def heredoc_after_end?(hook)
+          final_end_location(hook).line > hook.last_line
         end
 
         def setup_between?(first_occurrence, occurrence)
