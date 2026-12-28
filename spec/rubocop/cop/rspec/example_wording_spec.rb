@@ -96,6 +96,19 @@ RSpec.describe RuboCop::Cop::RSpec::ExampleWording do
     RUBY
   end
 
+  it "finds description with an escaped `shouldn't` at the beginning" do
+    expect_offense(<<~'RUBY')
+      it 'shouldn\'t do something' do
+          ^^^^^^^^^^^^^^^^^^^^^^^ Do not use should when describing your tests.
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      it 'does not do something' do
+      end
+    RUBY
+  end
+
   it 'flags a lone should' do
     expect_offense(<<~RUBY)
       it 'should' do
@@ -183,6 +196,19 @@ RSpec.describe RuboCop::Cop::RSpec::ExampleWording do
 
     expect_correction(<<~RUBY)
       it "does not do something" do
+      end
+    RUBY
+  end
+
+  it "finds description with an escaped `won't` at the beginning" do
+    expect_offense(<<~'RUBY')
+      it 'won\'t do something' do
+          ^^^^^^^^^^^^^^^^^^^ Do not use the future tense when describing your tests.
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      it 'does not do something' do
       end
     RUBY
   end
