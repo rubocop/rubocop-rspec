@@ -203,6 +203,91 @@ RSpec.describe RuboCop::Cop::RSpec::ScatteredSetup do
     RUBY
   end
 
+  it 'flags but does not autocorrect hooks with a `let!` between them' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before { foo }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 4).
+        let!(:bar) { create(:bar) }
+        before { baz }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+      end
+    RUBY
+
+    expect_no_corrections
+  end
+
+  it 'flags but does not autocorrect hooks with a `subject!` between them' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before { foo }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 4).
+        subject!(:bar) { create(:bar) }
+        before { baz }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+      end
+    RUBY
+
+    expect_no_corrections
+  end
+
+  it 'flags but does not autocorrect hooks with an `include_context` ' \
+     'between them' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before { foo }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 4).
+        include_context 'with bar'
+        before { baz }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+      end
+    RUBY
+
+    expect_no_corrections
+  end
+
+  it 'flags but does not autocorrect hooks with an `include_examples` ' \
+     'between them' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before { foo }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 6).
+        include_examples 'bar' do
+          let(:bar) { create(:bar) }
+        end
+        before { baz }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+      end
+    RUBY
+
+    expect_no_corrections
+  end
+
+  it 'flags and autocorrects hooks with only a `let` or `it_behaves_like` ' \
+     'between them' do
+    expect_offense(<<~RUBY)
+      describe Foo do
+        before { foo }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 5).
+        let(:bar) { create(:bar) }
+        it_behaves_like 'a bar'
+        before { baz }
+        ^^^^^^^^^^^^^^ Do not define multiple `before` hooks in the same example group (also defined on line 2).
+        let!(:qux) { create(:qux) }
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      describe Foo do
+        before { foo
+      baz  }
+        let(:bar) { create(:bar) }
+        it_behaves_like 'a bar'
+        let!(:qux) { create(:qux) }
+      end
+    RUBY
+  end
+
   it 'ignores blocks defined inside class methods' do
     expect_no_offenses(<<~RUBY)
       describe Foo do

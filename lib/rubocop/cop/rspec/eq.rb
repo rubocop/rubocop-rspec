@@ -28,12 +28,27 @@ module RuboCop
           be_equals(node) do |matcher|
             range = offense_range(matcher)
             add_offense(range) do |corrector|
-              corrector.replace(range, 'eq')
+              prefix = parenthesized_prefix(range, matcher.first_argument)
+              if prefix
+                corrector.replace(prefix, 'eq(')
+                corrector.insert_after(matcher, ')')
+              else
+                corrector.replace(range, 'eq')
+              end
             end
           end
         end
 
         private
+
+        def parenthesized_prefix(range, argument)
+          start = argument.source_range.begin_pos
+          return range if range.end_pos == start
+          return range if range.last_line != argument.first_line
+          return unless argument.hash_type? && argument.braces?
+
+          range.with(end_pos: start)
+        end
 
         def offense_range(matcher)
           range_between(

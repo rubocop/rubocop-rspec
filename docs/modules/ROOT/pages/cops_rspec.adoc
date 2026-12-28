@@ -194,11 +194,13 @@ cases it's better to specify what exactly is the expected value.
 ----
 # bad
 expect(foo).to be
+expect(values).to all be(&:positive?)
 
 # good
 expect(foo).to be_truthy
 expect(foo).to be 1.0
 expect(foo).to be(true)
+expect(values).to all satisfy(&:positive?)
 ----
 
 [#references-rspecbe]
@@ -5434,6 +5436,10 @@ end
 
 Checks for redundant predicate matcher.
 
+The cop reports `be_match` but does not autocorrect it. The predicate
+calls `match?` on the actual value, whereas `match` can succeed on
+equality without calling `match?`.
+
 [#examples-rspecredundantpredicatematcher]
 === Examples
 
@@ -5974,6 +5980,11 @@ However, `around` hooks are allowed to be defined multiple times,
 as unifying them would typically make the code harder to read.
 Hooks defined in class methods are also ignored.
 
+Autocorrection does not merge a hook into an earlier one when `let!`,
+`subject!`, `include_context` or `include_examples` is used between
+them, because these can define hooks as well and the merge would
+change the order in which the setup runs.
+
 [#examples-rspecscatteredsetup]
 === Examples
 
@@ -6228,8 +6239,7 @@ allow(foo).to receive_message_chain(:bar).and_return(42)
 allow(foo).to receive(:bar).and_return(42)
 
 # also good
-allow(foo).to receive(:bar, :baz)
-allow(foo).to receive("bar.baz")
+allow(foo).to receive_message_chain(:bar, :baz).and_return(42)
 ----
 
 [#references-rspecsingleargumentmessagechain]

@@ -59,7 +59,6 @@ module RuboCop
       #
       class ChangeByZero < Base
         extend AutoCorrector
-        include RangeHelp
 
         MSG = 'Prefer `not_to change` over `to %<method>s.by(0)`.'
         MSG_COMPOUND = 'Prefer %<preferred>s with compound expectations ' \
@@ -84,11 +83,6 @@ module RuboCop
             (int 0))
         PATTERN
 
-        # @!method change_nodes(node)
-        def_node_search :change_nodes, <<~PATTERN
-          $(send nil? CHANGE_METHODS ...)
-        PATTERN
-
         def on_send(node)
           expect_change_with_arguments(node.parent) do |change|
             register_offense(node.parent, change)
@@ -107,7 +101,7 @@ module RuboCop
           if compound_expectations?(node)
             add_offense(node,
                         message: message_compound(change_node)) do |corrector|
-              autocorrect_compound(corrector, node)
+              autocorrect_compound(corrector, node, change_node)
             end
           else
             add_offense(node,
@@ -133,42 +127,19 @@ module RuboCop
         def autocorrect(corrector, node, change_node)
           corrector.replace(node.parent.loc.selector, 'not_to')
           corrector.replace(change_node.loc.selector, 'change')
-          range = node.loc.dot.with(end_pos: node.source_range.end_pos)
-          corrector.remove(range)
+          remove_by_zero(corrector, node)
         end
 
-        def autocorrect_compound(corrector, node)
+        def autocorrect_compound(corrector, node, change_node)
           return unless negated_matcher
 
-          change_nodes(node) do |change_node|
-            corrector.replace(change_node.loc.selector, negated_matcher)
-            insert_operator(corrector, node, change_node)
-            remove_by_zero(corrector, node, change_node)
-          end
+          corrector.replace(change_node.loc.selector, negated_matcher)
+          remove_by_zero(corrector, node)
         end
 
-        def insert_operator(corrector, node, change_node)
-          operator = node.right_siblings.first
-          return unless %i[& |].include?(operator)
-
-          corrector.insert_after(
-            replace_node(node, change_node), " #{operator}"
-          )
-        end
-
-        def replace_node(node, change_node)
-          expect_change_with_arguments(node) ? change_node : change_node.parent
-        end
-
-        def remove_by_zero(corrector, node, change_node)
-          range = node.loc.dot.with(end_pos: node.source_range.end_pos)
-          if change_node.loc.line == range.line
-            corrector.remove(range)
-          else
-            corrector.remove(
-              range_by_whole_lines(range, include_final_newline: true)
-            )
-          end
+        def remove_by_zero(corrector, node)
+          range = node.receiver.source_range.end.join(node.source_range.end)
+          corrector.remove(range)
         end
 
         def negated_matcher

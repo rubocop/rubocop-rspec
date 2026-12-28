@@ -21,6 +21,56 @@ RSpec.describe RuboCop::Cop::RSpec::Be do
     expect_no_offenses(<<~RUBY)
       it { expect(foo).to be(1) }
       it { expect(foo).not_to be(0) }
+      it { expect([42]).to all be(42) }
+    RUBY
+  end
+
+  it 'registers an offense when the `be` matcher ignores a block' do
+    expect_offense(<<~RUBY)
+      expect(value).to be(&:positive?)
+                       ^^ `be` ignores this block. Use `satisfy` instead.
+      expect(value).not_to be { |item| item.positive? }
+                           ^^ `be` ignores this block. Use `satisfy` instead.
+    RUBY
+  end
+
+  it 'finds ignored blocks inside `all`' do
+    expect_offense(<<~RUBY)
+      expect(values).to all be(&:positive?)
+                            ^^ `be` ignores this block. Use `satisfy` instead.
+      expect(values).to all(be { |value| value.positive? })
+                            ^^ `be` ignores this block. Use `satisfy` instead.
+    RUBY
+  end
+
+  it 'finds ignored blocks in compound expectations' do
+    expect_offense(<<~RUBY)
+      expect(value).to be(&:positive?).and(
+                       ^^ `be` ignores this block. Use `satisfy` instead.
+        be { |item| item.positive? }
+        ^^ `be` ignores this block. Use `satisfy` instead.
+      )
+      expect(value).to be_a(Integer).or(be(&:positive?))
+                                        ^^ `be` ignores this block. Use `satisfy` instead.
+      expect(values).to all(be(&:positive?)) & be_a(Array)
+                            ^^ `be` ignores this block. Use `satisfy` instead.
+      expect(value).to be { |item| item.positive? } | be_a(Integer)
+                       ^^ `be` ignores this block. Use `satisfy` instead.
+    RUBY
+  end
+
+  it 'leaves blocks on other matchers and inside matcher bodies alone' do
+    expect_no_offenses(<<~RUBY)
+      expect(values).to all satisfy(&:positive?)
+      expect(values).to all(satisfy do |value|
+        be(&:positive?).matches?(value)
+      end)
+    RUBY
+  end
+
+  it 'allows `be` with an explicit receiver' do
+    expect_no_offenses(<<~RUBY)
+      it { expect(-1).to self.be(&:positive?) }
     RUBY
   end
 
