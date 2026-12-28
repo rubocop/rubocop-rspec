@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- Fix an incorrect autocorrect for `RSpec/Eq` when the argument immediately follows `==`, starts on a new line, or is a braced hash. ([@ChinesePrince07])
 - [#939](https://github.com/rubocop/rubocop-rspec/issues/939): Detect a block passed to the `be` matcher in `RSpec/Be`. ([@NieZhuZhu])
 - Fix an incorrect autocorrect for `RSpec/MetadataStyle`, `RSpec/EmptyMetadata`, and `RSpec/DuplicatedMetadata` when the metadata follows a comma with trailing whitespace on the previous line. ([@Starlexxx])
 - Detect repeated shared examples with identical customization blocks in `RSpec/RepeatedIncludeExample`. ([@akzarma])
@@ -1055,6 +1056,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@brianhawley]: https://github.com/BrianHawley
 [@cbliard]: https://github.com/cbliard
 [@cfabianski]: https://github.com/cfabianski
+[@chineseprince07]: https://github.com/ChinesePrince07
 [@clupprich]: https://github.com/clupprich
 [@composerinteralia]: https://github.com/composerinteralia
 [@corsonknowles]: https://github.com/corsonknowles
