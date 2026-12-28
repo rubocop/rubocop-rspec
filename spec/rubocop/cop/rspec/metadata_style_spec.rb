@@ -322,6 +322,46 @@ RSpec.describe RuboCop::Cop::RSpec::MetadataStyle do
       end
     end
 
+    context 'with symbol metadata on its own line in parentheses' do
+      it 'registers offense' do
+        expect_offense(<<~RUBY)
+          describe(
+            'Something',
+            :a,
+            ^^ Use hash style for metadata.
+            :b
+            ^^ Use hash style for metadata.
+          ) do
+          end
+        RUBY
+
+        expect_correction(<<~RUBY)
+          describe(
+            'Something',
+            b: true, a: true
+          ) do
+          end
+        RUBY
+      end
+    end
+
+    context 'with symbol metadata after a comment' do
+      it 'registers offense' do
+        expect_offense(<<~RUBY)
+          describe 'Something', # comment
+                   :a do
+                   ^^ Use hash style for metadata.
+          end
+        RUBY
+
+        expect_correction(<<~RUBY)
+          describe 'Something', # comment
+                   a: true do
+          end
+        RUBY
+      end
+    end
+
     context 'with symbol metadata with another existing hash metadata' do
       it 'registers offense' do
         expect_offense(<<~RUBY)
