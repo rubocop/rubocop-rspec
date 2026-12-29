@@ -107,11 +107,10 @@ module RuboCop
         end
 
         def normalize_receive_arg(receive_arg)
-          if requires_quotes?(receive_arg)
-            "'#{receive_arg}'"
-          else
-            receive_arg
-          end
+          name = receive_arg.to_s
+          return name if plain_label?(name)
+
+          name.match?(/['\\[:cntrl:]]/) ? name.inspect : "'#{name}'"
         end
 
         def normalize_return_arg(return_arg)
@@ -151,8 +150,8 @@ module RuboCop
           (node.type?(:str, :dstr) && node.heredoc?) || node.splat_type?
         end
 
-        def requires_quotes?(value)
-          value.match?(/^:".*?"|=$|^\W+$/)
+        def plain_label?(name)
+          /\A[a-zA-Z_]\w*[!?]?\z/.match?(name)
         end
       end
     end

@@ -57,6 +57,65 @@ RSpec.describe RuboCop::Cop::RSpec::ReceiveMessages, :config do
     RUBY
   end
 
+  it 'registers an offense and quotes non-identifier symbol method names' do
+    expect_offense(<<~RUBY)
+      before do
+        allow(Service).to receive(:'foo-bar').and_return(1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `receive_messages` instead of multiple stubs on lines [3, 4].
+        allow(Service).to receive(:'foo bar').and_return(2)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `receive_messages` instead of multiple stubs on lines [2, 4].
+        allow(Service).to receive(:'1foo').and_return(3)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `receive_messages` instead of multiple stubs on lines [2, 3].
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      before do
+        allow(Service).to receive_messages('foo-bar': 1, 'foo bar': 2, '1foo': 3)
+      end
+    RUBY
+  end
+
+  it 'registers an offense and escapes symbol method names containing ' \
+     'quotes, backslashes, or control characters' do
+    expect_offense(<<~'RUBY')
+      before do
+        allow(Service).to receive(:"foo'bar").and_return(1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `receive_messages` instead of multiple stubs on lines [3, 4, 5].
+        allow(Service).to receive(:"foo\\bar").and_return(2)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `receive_messages` instead of multiple stubs on lines [2, 4, 5].
+        allow(Service).to receive(:"foo\nbar").and_return(3)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `receive_messages` instead of multiple stubs on lines [2, 3, 5].
+        allow(Service).to receive(:"foo'=").and_return(4)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `receive_messages` instead of multiple stubs on lines [2, 3, 4].
+      end
+    RUBY
+
+    expect_correction(<<~'RUBY')
+      before do
+        allow(Service).to receive_messages("foo'bar": 1, "foo\\bar": 2, "foo\nbar": 3, "foo'=": 4)
+      end
+    RUBY
+  end
+
+  it 'registers an offense and single-quotes symbol method names containing ' \
+     'interpolation syntax or double quotes' do
+    expect_offense(<<~'RUBY')
+      before do
+        allow(Service).to receive(:'foo#{1}bar').and_return(1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `receive_messages` instead of multiple stubs on lines [3].
+        allow(Service).to receive(:'foo"bar').and_return(2)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `receive_messages` instead of multiple stubs on lines [2].
+      end
+    RUBY
+
+    expect_correction(<<~'RUBY')
+      before do
+        allow(Service).to receive_messages('foo#{1}bar': 1, 'foo"bar': 2)
+      end
+    RUBY
+  end
+
   it 'registers an offense when multiple messeages stubbed on the ' \
      'same object and return array' do
     expect_offense(<<~RUBY)

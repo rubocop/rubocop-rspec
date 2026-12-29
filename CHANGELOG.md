@@ -2,6 +2,7 @@
 
 ## Master (Unreleased)
 
+- Fix an incorrect autocorrect for `RSpec/ReceiveMessages` when a stubbed symbol method name requires quoting or escaping as a hash key. ([@CoolCoder54323])
 - Fix an incorrect autocorrect for `RSpec/Eq` when the argument immediately follows `==`, starts on a new line, or is a braced hash. ([@ChinesePrince07])
 - [#939](https://github.com/rubocop/rubocop-rspec/issues/939): Detect a block passed to the `be` matcher in `RSpec/Be`. ([@NieZhuZhu])
 - Skip autocorrect for `be_match` in `RSpec/RedundantPredicateMatcher` because `match` can change the result of the expectation. ([@Yahiro025])
@@ -1062,6 +1063,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@chineseprince07]: https://github.com/ChinesePrince07
 [@clupprich]: https://github.com/clupprich
 [@composerinteralia]: https://github.com/composerinteralia
+[@coolcoder54323]: https://github.com/CoolCoder54323
 [@corsonknowles]: https://github.com/corsonknowles
 [@corydiamand]: https://github.com/corydiamand
 [@cvx]: https://github.com/cvx
