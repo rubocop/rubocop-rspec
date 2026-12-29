@@ -297,6 +297,24 @@ RSpec.describe RuboCop::Cop::RSpec::InstanceVariable do
     RUBY
   end
 
+  it 'ignores an instance variable in the body of a dynamic class with ' \
+     'numbered parameters' do
+    expect_no_offenses(<<~RUBY)
+      describe MyClass do
+        let(:klass) { Class.new(Base) { _1.table_name = @table } }
+      end
+    RUBY
+  end
+
+  it 'ignores an instance variable in the body of a dynamic class with ' \
+     'an `it` parameter', :ruby34 do
+    expect_no_offenses(<<~RUBY)
+      describe MyClass do
+        let(:klass) { Class.new(Base) { it.table_name = @table } }
+      end
+    RUBY
+  end
+
   # Regression test for nevir/rubocop-rspec#115
   it 'ignores instance variables outside of specs' do
     expect_no_offenses(<<~RUBY, 'lib/source_code.rb')

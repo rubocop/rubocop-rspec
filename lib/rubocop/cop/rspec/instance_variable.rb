@@ -66,16 +66,6 @@ module RuboCop
         MSG = 'Avoid instance variables - use let, ' \
               'a method call, or a local variable (if possible).'
 
-        # @!method dynamic_class?(node)
-        def_node_matcher :dynamic_class?, <<~PATTERN
-          (block (send (const nil? {:Class :Module}) :new ...) ...)
-        PATTERN
-
-        # @!method reopened_class?(node)
-        def_node_matcher :reopened_class?, <<~PATTERN
-          (block (send _ {:class_eval :module_eval} ...) ...)
-        PATTERN
-
         # @!method example_context?(node)
         def_node_matcher :example_context?, <<~PATTERN
           (any_block
@@ -90,6 +80,15 @@ module RuboCop
             (send #rspec? {#SharedGroups.all #ExampleGroups.all #Includes.all}
               ...)
             ...)
+        PATTERN
+
+        # Blocks whose body runs on a class or module.
+        # @!method class_scope?(node)
+        def_node_matcher :class_scope?, <<~PATTERN
+          (any_block {
+            (send (const nil? {:Class :Module}) :new ...)
+            (send _ {:class_eval :module_eval} ...)
+          } ...)
         PATTERN
 
         # @!method ivar_usage(node)
@@ -120,10 +119,6 @@ module RuboCop
             return false if class_scope?(ancestor)
           end
           false
-        end
-
-        def class_scope?(node)
-          dynamic_class?(node) || reopened_class?(node)
         end
 
         # Only methods defined directly in an example group run on the
