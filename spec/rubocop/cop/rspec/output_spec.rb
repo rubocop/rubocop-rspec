@@ -161,6 +161,34 @@ RSpec.describe RuboCop::Cop::RSpec::Output do
     expect_no_corrections
   end
 
+  it 'does not autocorrect when the value of the call is used' do
+    expect_offense(<<~RUBY)
+      result = p foo.bar
+               ^^^^^^^^^ Do not write to stdout in specs.
+      foo.save || puts(foo.errors)
+                  ^^^^^^^^^^^^^^^^ Do not write to stdout in specs.
+      foo.bar ? print('a') : foo.baz
+                ^^^^^^^^^^ Do not write to stdout in specs.
+      build(name: p(name))
+                  ^^^^^^^ Do not write to stdout in specs.
+      [pp(foo), bar]
+       ^^^^^^^ Do not write to stdout in specs.
+    RUBY
+
+    expect_no_corrections
+  end
+
+  it 'does not autocorrect when the call is a condition' do
+    expect_offense(<<~RUBY)
+      if p(foo.bar?)
+         ^^^^^^^^^^^ Do not write to stdout in specs.
+        foo.baz
+      end
+    RUBY
+
+    expect_no_corrections
+  end
+
   it 'registers an offense when `p` method with positional argument' do
     expect_offense(<<~RUBY)
       p(do_something)

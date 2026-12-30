@@ -23,6 +23,7 @@
 - Fix an error for `RSpec/SubjectDeclaration` when the subject is declared without parentheses, such as `let :subject do`. ([@eduardo-afonsojr])
 - Fix an incorrect autocorrect for `RSpec/ScatteredSetup` that moved code into a heredoc at the end of the first hook. ([@eduardo-afonsojr])
 - Fix an incorrect autocorrect for `RSpec/MetadataStyle` with `EnforcedStyle: hash` when the last symbol is on its own line. ([@eduardo-afonsojr])
+- Fix an incorrect autocorrect for `RSpec/Output` when the value of the call is used, such as in `result = p foo` or `if p(foo)`. ([@NotAFlightRisk])
 
 ## 3.11.0 (2026-11-27)
 

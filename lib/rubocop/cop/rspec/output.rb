@@ -57,6 +57,11 @@ module RuboCop
             ...)
         PATTERN
 
+        # @!method operand?(node)
+        def_node_matcher :operand?, <<~PATTERN
+          ^{assignment? operator_keyword? pair array [if ternary?]}
+        PATTERN
+
         def on_send(node) # rubocop:disable Metrics/CyclomaticComplexity
           return if node.parent&.call_type? || node.block_node
           return if !output?(node) && !io_output?(node)
@@ -70,10 +75,17 @@ module RuboCop
         private
 
         def autocorrect(corrector, node)
+          return if operand?(node) || condition?(node)
+
           parent = node.parent
           return if parent.respond_to?(:modifier_form?) && parent.modifier_form?
 
           corrector.remove(node)
+        end
+
+        def condition?(node)
+          parent = node.parent
+          parent&.conditional? && parent.condition.equal?(node)
         end
 
         def match_gvar?(sym)
