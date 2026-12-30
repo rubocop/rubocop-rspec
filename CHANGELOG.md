@@ -5,6 +5,7 @@
 - Fix an incorrect autocorrect for `RSpec/Eq` when the argument immediately follows `==`, starts on a new line, or is a braced hash. ([@ChinesePrince07])
 - [#939](https://github.com/rubocop/rubocop-rspec/issues/939): Detect a block passed to the `be` matcher in `RSpec/Be`. ([@NieZhuZhu])
 - Skip autocorrect for `be_match` in `RSpec/RedundantPredicateMatcher` because `match` can change the result of the expectation. ([@Yahiro025])
+- Fix an incorrect autocorrect for `RSpec/ReceiveNever` when `never` is followed by another method call. ([@minilan677-netizen])
 - Fix an incorrect autocorrect for `RSpec/MetadataStyle`, `RSpec/EmptyMetadata`, and `RSpec/DuplicatedMetadata` when the metadata follows a comma with trailing whitespace on the previous line. ([@Starlexxx])
 - Detect repeated shared examples with identical customization blocks in `RSpec/RepeatedIncludeExample`. ([@akzarma])
 - Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
@@ -1128,6 +1129,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@m-yamashita01]: https://github.com/M-Yamashita01
 [@marocchino]: https://github.com/marocchino
 [@miguelfteixeira]: https://github.com/miguelfteixeira
+[@minilan677-netizen]: https://github.com/minilan677-netizen
 [@mkenyon]: https://github.com/mkenyon
 [@mkrawc]: https://github.com/mkrawc
 [@mlarraz]: https://github.com/mlarraz
