@@ -5,10 +5,16 @@ module RuboCop
     module RSpec
       # Checks for instance variable usage in specs.
       #
+      # Only code that runs on the example is checked: examples, hooks,
+      # `let` and `subject` blocks, and instance methods defined in an example
+      # group.
+      # Instance variables elsewhere, such as in an anonymous controller
+      # defined with `controller do`, belong to another object.
+      #
       # This cop can be configured with the option `AssignmentOnly` which
       # will configure the cop to only register offenses on instance
       # variable usage if the instance variable is also assigned within
-      # the spec
+      # the spec.
       #
       # @example
       #   # bad
@@ -21,6 +27,15 @@ module RuboCop
       #   describe MyClass do
       #     let(:foo) { [] }
       #     it { expect(foo).to be_empty }
+      #   end
+      #
+      #   # good
+      #   describe MyController do
+      #     controller do
+      #       def index
+      #         render json: @resource
+      #       end
+      #     end
       #   end
       #
       # @example with AssignmentOnly configuration
@@ -51,21 +66,28 @@ module RuboCop
         MSG = 'Avoid instance variables - use let, ' \
               'a method call, or a local variable (if possible).'
 
-        # @!method dynamic_class?(node)
-        def_node_matcher :dynamic_class?, <<~PATTERN
-          (block (send (const nil? {:Class :Module}) :new ...) ...)
+        # @!method example_context?(node)
+        def_node_matcher :example_context?, <<~PATTERN
+          (any_block
+            (send nil? {#Examples.all #Hooks.all #Helpers.all #Subjects.all}
+              ...)
+            ...)
         PATTERN
 
-        # @!method reopened_class?(node)
-        def_node_matcher :reopened_class?, <<~PATTERN
-          (block (send _ {:class_eval :module_eval} ...) ...)
+        # @!method example_group_block?(node)
+        def_node_matcher :example_group_block?, <<~PATTERN
+          (any_block
+            (send #rspec? {#SharedGroups.all #ExampleGroups.all #Includes.all}
+              ...)
+            ...)
         PATTERN
 
-        # @!method custom_matcher?(node)
-        def_node_matcher :custom_matcher?, <<~PATTERN
-          (block {
-            (send nil? :matcher sym)
-            (send (const (const nil? :RSpec) :Matchers) :define sym)
+        # Blocks whose body runs on a class or module.
+        # @!method class_scope?(node)
+        def_node_matcher :class_scope?, <<~PATTERN
+          (any_block {
+            (send (const nil? {:Class :Module}) :new ...)
+            (send _ {:class_eval :module_eval} ...)
           } ...)
         PATTERN
 
@@ -77,7 +99,7 @@ module RuboCop
 
         def on_top_level_group(node)
           ivar_usage(node) do |ivar, name|
-            next if valid_usage?(ivar)
+            next unless in_example_scope?(ivar)
             next if assignment_only? && !ivar_assigned?(node, name)
 
             add_offense(ivar)
@@ -86,11 +108,32 @@ module RuboCop
 
         private
 
-        def valid_usage?(node)
-          node.each_ancestor(:block).any? do |block|
-            dynamic_class?(block) || reopened_class?(block) ||
-              custom_matcher?(block)
+        # Whether the ivar is in code that runs in the scope of an example:
+        # examples, hooks, `let` and `subject` blocks, and methods defined in an
+        # example group.
+        def in_example_scope?(ivar)
+          ivar.each_ancestor(:any_def, :any_block).each do |ancestor|
+            return false if ancestor.defs_type?
+            return example_group_method?(ancestor) if ancestor.def_type?
+            return true if example_context?(ancestor)
+            return false if class_scope?(ancestor)
           end
+          false
+        end
+
+        # Only methods defined directly in an example group run on the
+        # example. Methods in `controller do`, `Class.new do`, `class Dummy`
+        # etc. belong to another object.
+        def example_group_method?(def_node)
+          block = enclosing_block(def_node.parent)
+          example_group_block?(block)
+        end
+
+        # A block with one statement has that statement as its body. With
+        # several statements, its body is a `begin` node whose parent is the
+        # block.
+        def enclosing_block(node)
+          node.begin_type? ? node.parent : node
         end
 
         def assignment_only?
