@@ -3818,7 +3818,7 @@ it { is_expected.to match_array(%w(tremble in fear foolish mortals)) }
 | No
 | Always (Unsafe)
 | 3.10
-| <<next>>
+| 3.12
 |===
 
 Enforces the use of `include` matcher instead of `match` when the

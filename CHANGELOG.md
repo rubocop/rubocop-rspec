@@ -2,28 +2,40 @@
 
 ## Master (Unreleased)
 
-- Fix an incorrect autocorrect for `RSpec/Eq` when the argument immediately follows `==`, starts on a new line, or is a braced hash. ([@ChinesePrince07])
-- [#939](https://github.com/rubocop/rubocop-rspec/issues/939): Detect a block passed to the `be` matcher in `RSpec/Be`. ([@NieZhuZhu])
-- Skip autocorrect for `be_match` in `RSpec/RedundantPredicateMatcher` because `match` can change the result of the expectation. ([@Yahiro025])
-- Fix an incorrect autocorrect for `RSpec/MetadataStyle`, `RSpec/EmptyMetadata`, and `RSpec/DuplicatedMetadata` when the metadata follows a comma with trailing whitespace on the previous line. ([@Starlexxx])
+## 3.12.0 (2026-12-31)
+
+### Added
+
 - Detect repeated shared examples with identical customization blocks in `RSpec/RepeatedIncludeExample`. ([@akzarma])
-- Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
-- Fix false positives for `RSpec/Output` on calls to `p` without a receiver or arguments. ([@Starlexxx])
-- Fix an incorrect autocorrect for `RSpec/ExcessiveDocstringSpacing` when the docstring has escape sequences, is a percent string literal, or is split into `\`-separated parts. Such docstrings are still flagged but no longer autocorrected. ([@Starlexxx])
-- Fix an incorrect autocorrect for `RSpec/ScatteredSetup` that moved a hook above a `let!`, `subject!`, `include_context` or `include_examples`, changing the order the setup ran in. ([@APX403])
-- Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
-- Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmirzac])
-- Fix false positives for `RSpec/InstanceVariable` when an instance variable is used inside a `Module.new` block. ([@corsonknowles])
-- Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmirzac])
+
+### Changed
+
 - Reduce allocations in `RSpec/VariableDefinition` and `RSpec/VariableName` by matching variable definitions without a capture. ([@corsonknowles])
-- Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
+
+### Removed
+
 - Remove detection of invalid RSpec syntax from `RSpec/ReceiveNever`. ([@pirj])
-- Clean up `RSpec/SingleArgumentMessageChain` cop from invalid cases. ([@pirj])
+
+### Fixed
+
+- Detect a block passed to the `be` matcher in `RSpec/Be`. ([@NieZhuZhu])
 - Fix an incorrect autocorrect for `RSpec/ChangeByZero` with `NegatedMatcher` that duplicated `&` and `|`, or deleted other code on the same line as `.by(0)`. ([@NotAFlightRisk])
-- Fix an error for `RSpec/SubjectDeclaration` when the subject is declared without parentheses, such as `let :subject do`. ([@eduardo-afonsojr])
-- Fix an incorrect autocorrect for `RSpec/ScatteredSetup` that moved code into a heredoc at the end of the first hook. ([@eduardo-afonsojr])
-- Fix an incorrect autocorrect for `RSpec/MetadataStyle` with `EnforcedStyle: hash` when the last symbol is on its own line. ([@eduardo-afonsojr])
+- Fix a potential ReDoS in `RSpec/DescribeClass` when a string argument contains many capital letters on Ruby < 3.2. ([@bquorning])
+- Fix an incorrect autocorrect for `RSpec/DuplicatedMetadata`, `RSpec/EmptyMetadata`, and `RSpec/MetadataStyle` when the metadata follows a comma with trailing whitespace on the previous line. ([@Starlexxx])
+- Fix an incorrect autocorrect for `RSpec/Eq` when the argument immediately follows `==`, starts on a new line, or is a braced hash. ([@ChinesePrince07])
+- Fix an incorrect autocorrect for `RSpec/ExcessiveDocstringSpacing` when the docstring has escape sequences, is a percent string literal, or is split into `\`-separated parts. Such docstrings are still flagged but no longer autocorrected. ([@Starlexxx])
+- Fix an incorrect autocorrect for `RSpec/HooksBeforeExamples` and `RSpec/ScatteredSetup` that duplicated the body of a hook defined after an example. ([@APX403])
 - Change `RSpec/InstanceVariable` to only check examples, hooks, `let` and `subject` blocks, and methods defined in example groups. This fixes false positives for anonymous controllers and other DSL blocks. ([@corsonknowles], [@bquorning])
+- Fix false positives for `RSpec/InstanceVariable` when an instance variable is used inside a `Module.new` block. ([@corsonknowles])
+- Fix an incorrect autocorrect for `RSpec/MetadataStyle` with `EnforcedStyle: hash` when the last symbol is on its own line. ([@eduardo-afonsojr])
+- Fix false positives for `RSpec/Output` on calls to `p` without a receiver or arguments. ([@Starlexxx])
+- Skip autocorrect for `be_match` in `RSpec/RedundantPredicateMatcher` because `match` can change the result of the expectation. ([@Yahiro025])
+- Make `RSpec/ReturnFromStub` check `receive_message_chain` stubs. ([@Asimmirzac])
+- Fix an incorrect autocorrect for `RSpec/ScatteredSetup` that moved a hook above a `let!`, `subject!`, `include_context` or `include_examples`, changing the order the setup ran in. ([@APX403])
+- Fix an incorrect autocorrect for `RSpec/ScatteredSetup` that moved code into a heredoc at the end of the first hook. ([@eduardo-afonsojr])
+- Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmirzac])
+- Fix an error for `RSpec/SubjectDeclaration` when the subject is declared without parentheses, such as `let :subject do`. ([@eduardo-afonsojr])
+- Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
 
 ## 3.11.0 (2026-11-27)
 
