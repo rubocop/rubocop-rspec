@@ -150,6 +150,58 @@ RSpec.describe RuboCop::Cop::RSpec::Output do
     RUBY
   end
 
+  it 'removes the body of a heredoc argument' do
+    expect_offense(<<~RUBY)
+      it 'prints' do
+        puts <<~MESSAGE
+        ^^^^^^^^^^^^^^^ Do not write to stdout in specs.
+          Inconsistent HTML in \#{key}
+        MESSAGE
+        expect(foo).to eq(bar)
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      it 'prints' do
+      #{'  '}
+        expect(foo).to eq(bar)
+      end
+    RUBY
+  end
+
+  it 'removes the bodies of several heredoc arguments' do
+    expect_offense(<<~RUBY)
+      puts <<~A.strip, <<~B
+      ^^^^^^^^^^^^^^^^^^^^^ Do not write to stdout in specs.
+        a
+      A
+        b
+      B
+      foo
+    RUBY
+
+    expect_correction(<<~RUBY)
+
+      foo
+    RUBY
+  end
+
+  it 'removes a multi-line string argument' do
+    expect_offense(<<~RUBY)
+      foo
+      puts 'first
+      ^^^^^^^^^^^ Do not write to stdout in specs.
+      second'
+      bar
+    RUBY
+
+    expect_correction(<<~RUBY)
+      foo
+
+      bar
+    RUBY
+  end
+
   it 'does not autocorrect the body of a modifier condition' do
     expect_offense(<<~RUBY)
       puts 'error' unless success?
