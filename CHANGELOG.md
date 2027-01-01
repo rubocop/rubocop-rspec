@@ -2,6 +2,10 @@
 
 ## Master (Unreleased)
 
+### Changed
+
+- Allow `RSpec/SpecFilePathFormat` to ignore multiple values of the same metadata key (e.g. `type: :feature` + `type: :job`) and boolean tags. Hash configurations now merge with the default, so `IgnoreMetadata: {type: feature}` ignores both feature and routing specs. Set `inherit_mode: {override: [IgnoreMetadata]}` on the cop to replace the default. Only direct pairs in the trailing metadata Hash match, so `describe Foo, foo: { type: :routing }` is no longer ignored by the default filter. ([@snowyukitty])
+
 ## 3.12.0 (2026-12-31)
 
 ### Added
@@ -1183,6 +1187,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@seanpdoyle]: https://github.com/seanpdoyle
 [@sl4vr]: https://github.com/sl4vr
 [@smcgivern]: https://github.com/smcgivern
+[@snowyukitty]: https://github.com/snowyukitty
 [@splattael]: https://github.com/splattael
 [@starlexxx]: https://github.com/Starlexxx
 [@stephannv]: https://github.com/stephannv
