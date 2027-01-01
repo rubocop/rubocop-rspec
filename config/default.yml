@@ -656,7 +656,7 @@ RSpec/MatchWithSimpleRegex:
   Enabled: pending
   Safe: false
   VersionAdded: '3.10'
-  VersionChanged: "<<next>>"
+  VersionChanged: '3.12'
   Reference: https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/MatchWithSimpleRegex
 
 RSpec/MessageChain:

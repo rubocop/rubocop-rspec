@@ -194,11 +194,13 @@ cases it's better to specify what exactly is the expected value.
 ----
 # bad
 expect(foo).to be
+expect(values).to all be(&:positive?)
 
 # good
 expect(foo).to be_truthy
 expect(foo).to be 1.0
 expect(foo).to be(true)
+expect(values).to all satisfy(&:positive?)
 ----
 
 [#references-rspecbe]
@@ -3179,10 +3181,16 @@ end
 
 Checks for instance variable usage in specs.
 
+Only code that runs on the example is checked: examples, hooks,
+`let` and `subject` blocks, and instance methods defined in an example
+group.
+Instance variables elsewhere, such as in an anonymous controller
+defined with `controller do`, belong to another object.
+
 This cop can be configured with the option `AssignmentOnly` which
 will configure the cop to only register offenses on instance
 variable usage if the instance variable is also assigned within
-the spec
+the spec.
 
 [#examples-rspecinstancevariable]
 === Examples
@@ -3199,6 +3207,15 @@ end
 describe MyClass do
   let(:foo) { [] }
   it { expect(foo).to be_empty }
+end
+
+# good
+describe MyController do
+  controller do
+    def index
+      render json: @resource
+    end
+  end
 end
 ----
 
@@ -3801,7 +3818,7 @@ it { is_expected.to match_array(%w(tremble in fear foolish mortals)) }
 | No
 | Always (Unsafe)
 | 3.10
-| <<next>>
+| 3.12
 |===
 
 Enforces the use of `include` matcher instead of `match` when the
@@ -5434,6 +5451,10 @@ end
 
 Checks for redundant predicate matcher.
 
+The cop reports `be_match` but does not autocorrect it. The predicate
+calls `match?` on the actual value, whereas `match` can succeed on
+equality without calling `match?`.
+
 [#examples-rspecredundantpredicatematcher]
 === Examples
 
@@ -5851,6 +5872,13 @@ are the result would be different
 
 This cop can be configured using the `EnforcedStyle` option
 
+The cop checks both `allow` and `expect`. When configuring a response,
+prefer `allow` (see `RSpec/StubbedMock`).
+
+`receive_messages` calls are ignored. The hash form of
+`receive_message_chain`, e.g. `receive_message_chain(:bar, baz: 42)`,
+is accepted and not reported.
+
 [#examples-rspecreturnfromstub]
 === Examples
 
@@ -5861,12 +5889,10 @@ This cop can be configured using the `EnforcedStyle` option
 ----
 # bad
 allow(Foo).to receive(:bar) { "baz" }
-expect(Foo).to receive(:bar) { "baz" }
 allow(Foo).to receive_message_chain(:bar, :baz) { "qux" }
 
 # good
 allow(Foo).to receive(:bar).and_return("baz")
-expect(Foo).to receive(:bar).and_return("baz")
 allow(Foo).to receive_message_chain(:bar, :baz).and_return("qux")
 # also good as the returned value is dynamic
 allow(Foo).to receive(:bar) { bar.baz }
@@ -5879,11 +5905,11 @@ allow(Foo).to receive(:bar) { bar.baz }
 ----
 # bad
 allow(Foo).to receive(:bar).and_return("baz")
-expect(Foo).to receive(:bar).and_return("baz")
+allow(Foo).to receive_message_chain(:bar, :baz).and_return("qux")
 
 # good
 allow(Foo).to receive(:bar) { "baz" }
-expect(Foo).to receive(:bar) { "baz" }
+allow(Foo).to receive_message_chain(:bar, :baz) { "qux" }
 # also good as the returned value is dynamic
 allow(Foo).to receive(:bar).and_return(bar.baz)
 ----
@@ -5973,6 +5999,11 @@ Unify `before` and `after` hooks when possible.
 However, `around` hooks are allowed to be defined multiple times,
 as unifying them would typically make the code harder to read.
 Hooks defined in class methods are also ignored.
+
+Autocorrection does not merge a hook into an earlier one when `let!`,
+`subject!`, `include_context` or `include_examples` is used between
+them, because these can define hooks as well and the merge would
+change the order in which the setup runs.
 
 [#examples-rspecscatteredsetup]
 === Examples
@@ -6228,8 +6259,7 @@ allow(foo).to receive_message_chain(:bar).and_return(42)
 allow(foo).to receive(:bar).and_return(42)
 
 # also good
-allow(foo).to receive(:bar, :baz)
-allow(foo).to receive("bar.baz")
+allow(foo).to receive_message_chain(:bar, :baz).and_return(42)
 ----
 
 [#references-rspecsingleargumentmessagechain]
