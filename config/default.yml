@@ -145,7 +145,7 @@ RSpec/AroundBlock:
   Reference: https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/AroundBlock
 
 RSpec/Be:
-  Description: Check for expectations where `be` is used without argument.
+  Description: Checks for `be` without an argument or with an ignored block.
   Enabled: true
   VersionAdded: '1.25'
   StyleGuide: https://rspec.rubystyle.guide/#be-matcher

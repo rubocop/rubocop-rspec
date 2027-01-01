@@ -5,6 +5,7 @@
 ### Fixed
 
 - Fix an incorrect autocorrect for `RSpec/Output` that left the body of a heredoc argument behind. ([@eduardo-afonsojr])
+- Detect ignored blocks on `be` with an argument and inside other matchers in `RSpec/Be`. ([@bishoe01])
 
 ## 3.12.0 (2026-12-31)
 
@@ -1070,6 +1071,7 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@bbatsov]: https://github.com/bbatsov
 [@bcgraham]: https://github.com/bcgraham
 [@biinari]: https://github.com/biinari
+[@bishoe01]: https://github.com/bishoe01
 [@bmorrall]: https://github.com/bmorrall
 [@bquorning]: https://github.com/bquorning
 [@brentwheeldon]: https://github.com/BrentWheeldon

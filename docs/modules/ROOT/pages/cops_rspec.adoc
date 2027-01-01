@@ -181,11 +181,11 @@ end
 | -
 |===
 
-Check for expectations where `be` is used without argument.
+Checks for `be` without an argument or with an ignored block.
 
-The `be` matcher is too generic, as it pass on everything that is not
-nil or false. If that is the exact intend, use `be_truthy`. In all other
-cases it's better to specify what exactly is the expected value.
+Without an argument, `be` passes for any value except `nil` or `false`.
+Use `be_truthy` if that is the intended check. With an argument, `be`
+checks object identity. In both cases, it ignores any block.
 
 [#examples-rspecbe]
 === Examples
@@ -195,12 +195,16 @@ cases it's better to specify what exactly is the expected value.
 # bad
 expect(foo).to be
 expect(values).to all be(&:positive?)
+expect(values).to include(be(&:positive?))
+expect(foo).to be(1) { |value| value.positive? }
 
 # good
 expect(foo).to be_truthy
 expect(foo).to be 1.0
 expect(foo).to be(true)
 expect(values).to all satisfy(&:positive?)
+expect(values).to include(satisfy(&:positive?))
+expect(foo).to be(1)
 ----
 
 [#references-rspecbe]
