@@ -2,6 +2,10 @@
 
 ## Master (Unreleased)
 
+### Fixed
+
+- Fix an incorrect autocorrect for `RSpec/Output` that left the body of a heredoc argument behind. ([@eduardo-afonsojr])
+
 ## 3.12.0 (2026-12-31)
 
 ### Added

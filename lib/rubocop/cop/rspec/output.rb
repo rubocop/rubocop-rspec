@@ -18,6 +18,7 @@ module RuboCop
       #   print 'A debug message'
       class Output < Base
         extend AutoCorrector
+        include FinalEndLocation
 
         MSG = 'Do not write to stdout in specs.'
 
@@ -73,7 +74,9 @@ module RuboCop
           parent = node.parent
           return if parent.respond_to?(:modifier_form?) && parent.modifier_form?
 
-          corrector.remove(node)
+          corrector.remove(
+            node.source_range.join(final_end_location(node))
+          )
         end
 
         def match_gvar?(sym)
