@@ -30,12 +30,17 @@ module RuboCop
         #   @example source that matches
         #     receive(:foo).with('bar')
         #
+        #   @example source that matches
+        #     receive_message_chain(:foo, :bar).with('baz')
+        #
         #   @param node [RuboCop::AST::Node]
         #   @return [Array<RuboCop::AST::Node>] matching nodes
         def_node_matcher :message_expectation?, <<~PATTERN
           {
-            (send nil? { :receive :receive_message_chain } ...)  # receive(:foo)
-            (send (send nil? :receive ...) :with ...)            # receive(:foo).with('bar')
+            (send nil? { :receive :receive_message_chain } ...)   # receive(:foo)
+            (send
+              (send nil? { :receive :receive_message_chain } ...) # receive(:foo).with('bar')
+              :with ...)
           }
         PATTERN
 
@@ -104,12 +109,16 @@ module RuboCop
         #   @example source that matches
         #     receive_message_chain(:foo, bar: 'baz')
         #
+        #   @example source that matches
+        #     receive_message_chain(:foo, bar: 'baz').with('qux')
+        #
         #   @param node [RuboCop::AST::Node]
         #   @yield [RuboCop::AST::Node] matcher
         def_node_matcher :matcher_with_hash, <<~PATTERN
           {
-            (send nil? :receive_messages hash)           # receive_messages(foo: 'bar', baz: 'qux')
-            (send nil? :receive_message_chain ... hash)  # receive_message_chain(:foo, bar: 'baz')
+            (send nil? :receive_messages hash)                            # receive_messages(foo: 'bar', baz: 'qux')
+            (send nil? :receive_message_chain ... hash)                   # receive_message_chain(:foo, bar: 'baz')
+            (send (send nil? :receive_message_chain ... hash) :with ...)  # receive_message_chain(:foo, bar: 'baz').with('qux')
           }
         PATTERN
 
@@ -120,17 +129,22 @@ module RuboCop
         #     receive(:foo, &canned)
         #
         #   @example source that matches
+        #     receive(:foo).with('bar', &canned)
+        #
+        #   @example source that matches
         #     receive_message_chain(:foo, :bar, &canned)
         #
         #   @example source that matches
-        #     receive(:foo).with('bar', &canned)
+        #     receive_message_chain(:foo, :bar).with('baz', &canned)
         #
         #   @param node [RuboCop::AST::Node]
         #   @yield [RuboCop::AST::Node] matcher
         def_node_matcher :matcher_with_blockpass, <<~PATTERN
           {
             (send nil? { :receive :receive_message_chain } ... block_pass)  # receive(:foo, &canned)
-            (send (send nil? :receive ...) :with ... block_pass)            # receive(:foo).with('foo', &canned)
+            (send
+              (send nil? { :receive :receive_message_chain } ...)           # receive(:foo).with('foo', &canned)
+              :with ... block_pass)
           }
         PATTERN
 
