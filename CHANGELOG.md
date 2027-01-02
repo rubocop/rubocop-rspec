@@ -40,6 +40,7 @@
 - Fix an error for `RSpec/SingleArgumentMessageChain` when the hash argument has no parentheses, an invalid autocorrect for quoted symbol keys, and false positives when the only key or array element is a chain. ([@Asimmirzac])
 - Fix an error for `RSpec/SubjectDeclaration` when the subject is declared without parentheses, such as `let :subject do`. ([@eduardo-afonsojr])
 - Skip autocorrect for `RSpec/VerifiedDoubleReference` when the string reference is not a constant name. ([@pvcresin])
+- Remove `receive*` matchers support from `RSpec/DiscardedMatcher`. ([@pirj])
 
 ## 3.11.0 (2026-11-27)
 
