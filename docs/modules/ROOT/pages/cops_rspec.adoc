@@ -618,6 +618,62 @@ expect(object).to be_a_kind_of(String)
 * https://rubystyle.guide#is-a-vs-kind-of
 * https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/ClassCheck
 
+[#rspecconsecutiveincludematchers]
+== RSpec/ConsecutiveIncludeMatchers
+
+|===
+| Enabled by default | Safe | Supports autocorrection | Version Added | Version Changed
+
+| Pending
+| Yes
+| Always (Unsafe)
+| <<next>>
+| -
+|===
+
+Checks for consecutive `include` expectations on the same object.
+
+The `include` matcher accepts multiple arguments, so the expectations
+can be combined into one. Negated expectations are ignored, and so are
+expectations that cannot be combined, e.g. because of a count
+constraint, a custom failure message, a repeated hash key, or an
+object that advances on each call, such as `enumerator.next`.
+
+[#safety-rspecconsecutiveincludematchers]
+=== Safety
+
+The autocorrection is marked as unsafe, because the argument of
+`expect` is evaluated only once after the correction. Also, keyword
+arguments are merged into one hash, so the expectation fails when
+the object is an array that contains them as separate hashes.
+
+[#examples-rspecconsecutiveincludematchers]
+=== Examples
+
+[source,ruby]
+----
+# bad
+expect(foo).to include('a')
+expect(foo).to include('b')
+
+# good
+expect(foo).to include('a', 'b')
+
+# good - another statement in between
+expect(foo).to include('a')
+foo.update
+expect(foo).to include('b')
+
+# good - negated expectations
+expect(foo).not_to include('a')
+expect(foo).not_to include('b')
+----
+
+[#references-rspecconsecutiveincludematchers]
+=== References
+
+* https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/ConsecutiveIncludeMatchers
+
 [#rspeccontainexactly]
 == RSpec/ContainExactly
 

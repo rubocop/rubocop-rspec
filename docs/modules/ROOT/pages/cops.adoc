@@ -14,6 +14,7 @@
 * xref:cops_rspec.adoc#rspecbeforeafterall[RSpec/BeforeAfterAll]
 * xref:cops_rspec.adoc#rspecchangebyzero[RSpec/ChangeByZero]
 * xref:cops_rspec.adoc#rspecclasscheck[RSpec/ClassCheck]
+* xref:cops_rspec.adoc#rspecconsecutiveincludematchers[RSpec/ConsecutiveIncludeMatchers]
 * xref:cops_rspec.adoc#rspeccontainexactly[RSpec/ContainExactly]
 * xref:cops_rspec.adoc#rspeccontextmethod[RSpec/ContextMethod]
 * xref:cops_rspec.adoc#rspeccontextwording[RSpec/ContextWording]

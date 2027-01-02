@@ -326,6 +326,7 @@ Performance/ZipWithoutBlock: {Enabled: true}
 
 # Enable our own pending cops.
 
+RSpec/ConsecutiveIncludeMatchers: {Enabled: true}
 RSpec/EmptyLineAfterSharedInclusion: {Enabled: true}
 RSpec/IncludeExamples: {Enabled: true}
 RSpec/LeakyLocalVariable: {Enabled: true}
