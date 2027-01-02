@@ -2,6 +2,10 @@
 
 ## Master (Unreleased)
 
+### Added
+
+- Add new `RSpec/ConsecutiveIncludeMatchers` cop to combine consecutive `include` expectations on the same object. ([@yuuki4135])
+
 ### Fixed
 
 - Fix an incorrect autocorrect for `RSpec/Output` that left the body of a heredoc argument behind. ([@eduardo-afonsojr])
@@ -1213,5 +1217,6 @@ Compatibility release so users can upgrade RuboCop to 0.51.0. No new features.
 [@yevhene]: https://github.com/yevhene
 [@ypresto]: https://github.com/ypresto
 [@yujideveloper]: https://github.com/yujideveloper
+[@yuuki4135]: https://github.com/yuuki4135
 [@zdennis]: https://github.com/zdennis
 [@zverok]: https://github.com/zverok

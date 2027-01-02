@@ -19,6 +19,7 @@ module RuboCop
       register_cop :BeforeAfterAll, "#{__dir__}/rspec/before_after_all"
       register_cop :ChangeByZero, "#{__dir__}/rspec/change_by_zero"
       register_cop :ClassCheck, "#{__dir__}/rspec/class_check"
+      register_cop :ConsecutiveIncludeMatchers, "#{__dir__}/rspec/consecutive_include_matchers"
       register_cop :ContainExactly, "#{__dir__}/rspec/contain_exactly"
       register_cop :ContextMethod, "#{__dir__}/rspec/context_method"
       register_cop :ContextWording, "#{__dir__}/rspec/context_wording"

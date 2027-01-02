@@ -217,6 +217,13 @@ RSpec/ClassCheck:
     - be_kind_of
   Reference: https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/ClassCheck
 
+RSpec/ConsecutiveIncludeMatchers:
+  Description: Checks for consecutive `include` expectations on the same object.
+  Enabled: pending
+  SafeAutoCorrect: false
+  VersionAdded: "<<next>>"
+  Reference: https://www.rubydoc.info/gems/rubocop-rspec/RuboCop/Cop/RSpec/ConsecutiveIncludeMatchers
+
 RSpec/ContainExactly:
   Description: Checks where `contain_exactly` is used.
   Enabled: true
