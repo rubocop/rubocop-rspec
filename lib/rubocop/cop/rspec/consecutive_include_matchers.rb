@@ -8,7 +8,8 @@ module RuboCop
       # The `include` matcher accepts multiple arguments, so the expectations
       # can be combined into one. Negated expectations are ignored, and so are
       # expectations that cannot be combined, e.g. because of a count
-      # constraint, a custom failure message, or a repeated hash key.
+      # constraint, a custom failure message, a repeated hash key, or an
+      # object that advances on each call, such as `enumerator.next`.
       #
       # @safety
       #   The autocorrection is marked as unsafe, because the argument of
@@ -38,10 +39,13 @@ module RuboCop
 
         MSG = 'Combine consecutive `include` expectations on the same object.'
 
+        # Each call is expected to return the next value, not the same object.
+        ADVANCING_METHODS = %i[gets next pop readline shift].to_set.freeze
+
         # @!method include_expectation(node)
         def_node_matcher :include_expectation, <<~PATTERN
           (send
-            $(send nil? :expect !#contains_heredoc?) :to
+            $(send nil? :expect !{#contains_heredoc? #advances?}) :to
             (send nil? :include !#uncombinable?+))
         PATTERN
 
@@ -110,6 +114,12 @@ module RuboCop
         def splat?(node)
           node.type?(:splat, :forwarded_restarg) ||
             (node.hash_type? && !node.children.all?(&:pair_type?))
+        end
+
+        def advances?(node)
+          node.each_node(:call).any? do |call|
+            ADVANCING_METHODS.include?(call.method_name)
+          end
         end
 
         def contains_heredoc?(node)

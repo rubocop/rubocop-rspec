@@ -636,7 +636,8 @@ Checks for consecutive `include` expectations on the same object.
 The `include` matcher accepts multiple arguments, so the expectations
 can be combined into one. Negated expectations are ignored, and so are
 expectations that cannot be combined, e.g. because of a count
-constraint, a custom failure message, or a repeated hash key.
+constraint, a custom failure message, a repeated hash key, or an
+object that advances on each call, such as `enumerator.next`.
 
 [#safety-rspecconsecutiveincludematchers]
 === Safety

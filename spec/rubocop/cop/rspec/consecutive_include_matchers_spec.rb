@@ -287,6 +287,25 @@ RSpec.describe RuboCop::Cop::RSpec::ConsecutiveIncludeMatchers do
     RUBY
   end
 
+  it 'registers no offense when the object advances on each call' do
+    expect_no_offenses(<<~RUBY)
+      it do
+        expect(foo.next).to include('a')
+        expect(foo.next).to include('b')
+        expect(foo.next(bar).to_h).to include({ a: 1 })
+        expect(foo.next(bar).to_h).to include({ a: 2 })
+        expect(foo&.shift).to include('a')
+        expect(foo&.shift).to include('b')
+        expect(foo.pop).to include('a')
+        expect(foo.pop).to include('b')
+        expect(gets).to include('a')
+        expect(gets).to include('b')
+        expect(foo.readline).to include('a')
+        expect(foo.readline).to include('b')
+      end
+    RUBY
+  end
+
   it 'registers no offense when the object contains a heredoc' do
     expect_no_offenses(<<~RUBY)
       it do
